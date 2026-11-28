@@ -54,24 +54,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.R
 import com.example.security.AuditStatus
 import com.example.security.SecurityAuditEntry
 import com.example.security.VoiceSensitivity
 import com.example.ui.components.VoiceOrb
+import com.example.ui.i18n.LocalAppStrings
 import com.example.viewmodel.AssistantScreenState
 import com.example.viewmodel.VoicePhase
-
-private val ENROLLMENT_PHRASES = listOf(
-    "હેલો વાણી, હું આ મોબાઇલનો માલિક છું",
-    "વાણી, મારો મોબાઇલ ઓપરેટ અને લોક કરો",
-    "મારા અવાજથી સિસ્ટમ સુરક્ષિત રાખો"
-)
 
 @Composable
 fun SecurityCenterScreen(
@@ -90,6 +83,7 @@ fun SecurityCenterScreen(
     onLockScreenNow: () -> Unit,
     onSaveOwnerPin: (String) -> Boolean
 ) {
+    val strings = LocalAppStrings.current
     var showSetPinDialog by remember { mutableStateOf(false) }
     var showDisableGuardPinDialog by remember { mutableStateOf(false) }
 
@@ -101,13 +95,13 @@ fun SecurityCenterScreen(
         item {
             Column(modifier = Modifier.padding(horizontal = 4.dp)) {
                 Text(
-                    text = stringResource(id = R.string.security_title),
+                    text = strings.securityTitle,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onBackground
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(id = R.string.security_subtitle),
+                    text = strings.securitySubtitle,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -145,7 +139,7 @@ fun SecurityCenterScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = stringResource(id = R.string.voiceprint_card_title),
+                                text = strings.voiceprintTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -156,7 +150,7 @@ fun SecurityCenterScreen(
                                 shape = RoundedCornerShape(50)
                             ) {
                                 Text(
-                                    text = "નોંધાયેલ ✓",
+                                    text = strings.enrolledBadge,
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -168,9 +162,9 @@ fun SecurityCenterScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = if (uiState.isVoiceEnrolled) {
-                            stringResource(id = R.string.voiceprint_enrolled_desc)
+                            strings.voiceprintEnrolledDesc
                         } else {
-                            stringResource(id = R.string.voiceprint_not_enrolled_desc)
+                            strings.voiceprintNotEnrolledDesc
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -185,7 +179,7 @@ fun SecurityCenterScreen(
                                 .minimumInteractiveComponentSize()
                                 .testTag("security_grant_mic_button")
                         ) {
-                            Text(stringResource(id = R.string.action_grant_permission))
+                            Text(strings.grantPermission)
                         }
                     } else if (uiState.enrollment.isEnrolling) {
                         Spacer(modifier = Modifier.height(14.dp))
@@ -219,10 +213,9 @@ fun SecurityCenterScreen(
                             ) {
                                 Icon(Icons.Rounded.Mic, contentDescription = null)
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(id = R.string.action_start_enrollment))
+                                Text(strings.startEnrollment)
                             }
                         } else {
-                            // Voice Test live feedback
                             AnimatedVisibility(visible = uiState.isTestingVoice) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -235,7 +228,7 @@ fun SecurityCenterScreen(
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Text(
-                                        text = "માઇકમાં બોલો… તમારો અવાજ મેચ ચેક થઈ રહ્યો છે",
+                                        text = strings.testingVoiceHint,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -256,9 +249,9 @@ fun SecurityCenterScreen(
                                 ) {
                                     Text(
                                         text = if (res.matched) {
-                                            "માલિક અવાજ ચકાસાયો ✓ (મેચ સ્કોર: ${res.confidencePercent}%)"
+                                            String.format(strings.voiceMatchedFmt, res.confidencePercent)
                                         } else {
-                                            "અવાજ મેચ થયો નથી ✕ (મેચ સ્કોર: ${res.confidencePercent}%)"
+                                            String.format(strings.voiceMismatchFmt, res.confidencePercent)
                                         },
                                         style = MaterialTheme.typography.labelLarge,
                                         color = if (res.matched) {
@@ -290,9 +283,9 @@ fun SecurityCenterScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = if (uiState.isTestingVoice) {
-                                            stringResource(id = R.string.action_stop_sample)
+                                            strings.stopSample
                                         } else {
-                                            stringResource(id = R.string.action_test_voice)
+                                            strings.testVoice
                                         },
                                         maxLines = 1
                                     )
@@ -305,7 +298,7 @@ fun SecurityCenterScreen(
                                         .testTag("reenroll_button")
                                 ) {
                                     Text(
-                                        text = stringResource(id = R.string.action_reenroll),
+                                        text = strings.reenroll,
                                         maxLines = 1
                                     )
                                 }
@@ -313,7 +306,6 @@ fun SecurityCenterScreen(
 
                             Spacer(modifier = Modifier.height(14.dp))
 
-                            // Voice Guard toggle
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
@@ -321,12 +313,12 @@ fun SecurityCenterScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                                     Text(
-                                        text = stringResource(id = R.string.toggle_voice_guard_title),
+                                        text = strings.voiceGuardTitle,
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = stringResource(id = R.string.toggle_voice_guard_desc),
+                                        text = strings.voiceGuardDesc,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -346,7 +338,7 @@ fun SecurityCenterScreen(
 
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
-                                text = stringResource(id = R.string.sensitivity_label),
+                                text = strings.sensitivityLabel,
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -356,15 +348,15 @@ fun SecurityCenterScreen(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 val options = listOf(
-                                    VoiceSensitivity.FLEXIBLE to R.string.sensitivity_flexible,
-                                    VoiceSensitivity.BALANCED to R.string.sensitivity_balanced,
-                                    VoiceSensitivity.STRICT to R.string.sensitivity_strict
+                                    VoiceSensitivity.FLEXIBLE to strings.sensitivityFlexible,
+                                    VoiceSensitivity.BALANCED to strings.sensitivityBalanced,
+                                    VoiceSensitivity.STRICT to strings.sensitivityStrict
                                 )
-                                options.forEach { (mode, labelRes) ->
+                                options.forEach { (mode, labelText) ->
                                     FilterChip(
                                         selected = uiState.sensitivity == mode,
                                         onClick = { onSelectSensitivity(mode) },
-                                        label = { Text(stringResource(id = labelRes)) },
+                                        label = { Text(labelText) },
                                         colors = FilterChipDefaults.filterChipColors(
                                             selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                                             selectedLabelColor = MaterialTheme.colorScheme.primary
@@ -392,7 +384,7 @@ fun SecurityCenterScreen(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(id = R.string.action_delete_voiceprint))
+                                Text(strings.deleteVoiceprint)
                             }
                         }
                     }
@@ -431,7 +423,7 @@ fun SecurityCenterScreen(
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = stringResource(id = R.string.device_admin_card_title),
+                                text = strings.deviceAdminTitle,
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -446,9 +438,9 @@ fun SecurityCenterScreen(
                         ) {
                             Text(
                                 text = if (uiState.isDeviceAdminActive) {
-                                    stringResource(id = R.string.system_lock_ready)
+                                    strings.systemLockReady
                                 } else {
-                                    stringResource(id = R.string.system_lock_needed)
+                                    strings.systemLockNeeded
                                 },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (uiState.isDeviceAdminActive) {
@@ -464,9 +456,9 @@ fun SecurityCenterScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = if (uiState.isDeviceAdminActive) {
-                            stringResource(id = R.string.device_admin_active_desc)
+                            strings.deviceAdminActiveDesc
                         } else {
-                            stringResource(id = R.string.device_admin_inactive_desc)
+                            strings.deviceAdminInactiveDesc
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -483,7 +475,7 @@ fun SecurityCenterScreen(
                         ) {
                             Icon(Icons.Rounded.PhoneAndroid, contentDescription = null)
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(id = R.string.action_enable_device_admin))
+                            Text(strings.enableDeviceAdmin)
                         }
                     } else {
                         Row(
@@ -499,7 +491,7 @@ fun SecurityCenterScreen(
                             ) {
                                 Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(stringResource(id = R.string.action_lock_now_test), maxLines = 1)
+                                Text(strings.lockNowTest, maxLines = 1)
                             }
                             OutlinedButton(
                                 onClick = onDisableDeviceAdmin,
@@ -508,7 +500,7 @@ fun SecurityCenterScreen(
                                     .minimumInteractiveComponentSize()
                                     .testTag("disable_device_admin_button")
                             ) {
-                                Text(stringResource(id = R.string.action_disable_device_admin), maxLines = 1)
+                                Text(strings.disableDeviceAdmin, maxLines = 1)
                             }
                         }
                     }
@@ -532,7 +524,7 @@ fun SecurityCenterScreen(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = stringResource(id = R.string.pin_card_title),
+                            text = strings.pinCardTitle,
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -540,9 +532,9 @@ fun SecurityCenterScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = if (uiState.hasOwnerPin) {
-                            stringResource(id = R.string.pin_set_desc)
+                            strings.pinSetDesc
                         } else {
-                            stringResource(id = R.string.pin_unset_desc)
+                            strings.pinUnsetDesc
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -555,7 +547,7 @@ fun SecurityCenterScreen(
                             .minimumInteractiveComponentSize()
                             .testTag("set_pin_button")
                     ) {
-                        Text(stringResource(id = R.string.action_set_pin))
+                        Text(strings.setPinBtn)
                     }
                 }
             }
@@ -564,7 +556,7 @@ fun SecurityCenterScreen(
         // 4. Security & Command Audit Log
         item {
             Text(
-                text = stringResource(id = R.string.audit_log_title),
+                text = strings.auditLogTitle,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.padding(top = 4.dp, start = 4.dp)
@@ -580,7 +572,7 @@ fun SecurityCenterScreen(
                     shape = MaterialTheme.shapes.medium
                 ) {
                     Text(
-                        text = stringResource(id = R.string.audit_log_empty),
+                        text = strings.auditLogEmpty,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp)
@@ -596,15 +588,15 @@ fun SecurityCenterScreen(
 
     if (showSetPinDialog) {
         OwnerPinDialog(
-            title = stringResource(id = R.string.pin_dialog_title),
-            confirmLabel = stringResource(id = R.string.pin_save_button),
+            title = strings.pinDialogTitle,
+            confirmLabel = strings.pinSaveBtn,
             onDismiss = { showSetPinDialog = false },
             onSubmit = { pin ->
                 if (onSaveOwnerPin(pin)) {
                     showSetPinDialog = false
                     null
                 } else {
-                    R.string.pin_invalid_error
+                    strings.pinInvalidError
                 }
             }
         )
@@ -612,8 +604,8 @@ fun SecurityCenterScreen(
 
     if (showDisableGuardPinDialog) {
         OwnerPinDialog(
-            title = "વૉઇસ ગાર્ડ બંધ કરવા પિન દાખલ કરો",
-            confirmLabel = stringResource(id = R.string.pin_confirm_button),
+            title = strings.disableGuardPinTitle,
+            confirmLabel = strings.pinConfirmBtn,
             onDismiss = { showDisableGuardPinDialog = false },
             onSubmit = { pin ->
                 if (onVerifyPin(pin)) {
@@ -621,7 +613,7 @@ fun SecurityCenterScreen(
                     showDisableGuardPinDialog = false
                     null
                 } else {
-                    R.string.pin_mismatch_error
+                    strings.pinMismatchError
                 }
             }
         )
@@ -637,7 +629,8 @@ private fun EnrollmentFlowPanel(
     onRecordSample: () -> Unit,
     onCancel: () -> Unit
 ) {
-    val phrase = ENROLLMENT_PHRASES[step.coerceIn(0, ENROLLMENT_PHRASES.lastIndex)]
+    val strings = LocalAppStrings.current
+    val phrase = strings.enrollPhrases[step.coerceIn(0, strings.enrollPhrases.lastIndex)]
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
         shape = MaterialTheme.shapes.medium,
@@ -649,7 +642,7 @@ private fun EnrollmentFlowPanel(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "નમૂનો ${step + 1} / 3 બોલો:",
+                text = String.format(strings.enrollSpeakSampleFmt, step + 1),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -706,9 +699,9 @@ private fun EnrollmentFlowPanel(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (isRecording) {
-                            stringResource(id = R.string.action_stop_sample)
+                            strings.stopSample
                         } else {
-                            stringResource(id = R.string.action_record_sample)
+                            strings.recordSample
                         },
                         maxLines = 1
                     )
@@ -719,7 +712,7 @@ private fun EnrollmentFlowPanel(
                         .minimumInteractiveComponentSize()
                         .testTag("cancel_enrollment_button")
                 ) {
-                    Text(stringResource(id = R.string.action_cancel))
+                    Text(strings.actionCancel)
                 }
             }
         }
@@ -783,10 +776,11 @@ fun OwnerPinDialog(
     title: String,
     confirmLabel: String,
     onDismiss: () -> Unit,
-    onSubmit: (String) -> Int?
+    onSubmit: (String) -> String?
 ) {
+    val strings = LocalAppStrings.current
     var pinValue by remember { mutableStateOf("") }
-    var errorRes by remember { mutableStateOf<Int?>(null) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -807,10 +801,10 @@ fun OwnerPinDialog(
                     onValueChange = { input ->
                         if (input.length <= 6 && input.all { it.isDigit() }) {
                             pinValue = input
-                            errorRes = null
+                            errorMessage = null
                         }
                     },
-                    label = { Text(stringResource(id = R.string.pin_dialog_hint)) },
+                    label = { Text(strings.pinDialogHint) },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -818,10 +812,10 @@ fun OwnerPinDialog(
                         .fillMaxWidth()
                         .testTag("pin_input")
                 )
-                errorRes?.let { resId ->
+                errorMessage?.let { msg ->
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = stringResource(id = resId),
+                        text = msg,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.error
                     )
@@ -831,7 +825,7 @@ fun OwnerPinDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    errorRes = onSubmit(pinValue)
+                    errorMessage = onSubmit(pinValue)
                 },
                 modifier = Modifier.testTag("pin_confirm_button")
             ) {
@@ -840,7 +834,7 @@ fun OwnerPinDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.action_cancel))
+                Text(strings.actionCancel)
             }
         }
     )

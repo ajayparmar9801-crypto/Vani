@@ -1,0 +1,80 @@
+{
+  "entities": {
+    "UserAccountProfile": {
+      "title": "UserAccountProfile",
+      "description": "Authenticated user account, privacy policy acceptance, data save policy preference, and activation status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the account owner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address from Google Sign-In."
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": ["ACTIVE", "DEACTIVATED"],
+          "description": "Account activation state controlled by the owner."
+        },
+        "privacyPolicyAccepted": {
+          "type": "boolean",
+          "description": "Whether the user has accepted the Privacy Policy and Data Save Policy."
+        },
+        "dataSaveEnabled": {
+          "type": "boolean",
+          "description": "Whether the user allows saving preferences and assistant profile settings to the cloud."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "Selected global language code (e.g., gu-IN, hi-IN, en-IN)."
+        },
+        "preferredMode": {
+          "type": "string",
+          "enum": ["elder", "student"],
+          "description": "Selected Vani operating mode."
+        },
+        "policyAcceptedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when privacy and data save policies were accepted. Clients must submit FieldValue.serverTimestamp()."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created. Clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest account update. Clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "accountStatus",
+        "privacyPolicyAccepted",
+        "dataSaveEnabled",
+        "preferredLanguage",
+        "preferredMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserAccountProfile"
+      },
+      "description": "Per-user account profile storing activation state, privacy policy consent, and data save preferences."
+    }
+  }
+}

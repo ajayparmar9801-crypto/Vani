@@ -93,6 +93,7 @@ import com.example.R
 import com.example.system.DeviceActionType
 import com.example.system.VaniMode
 import com.example.ui.components.ActionExecutedToast
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.components.EmergencyContactDialog
 import com.example.ui.components.EmergencySosAlertCard
 import com.example.ui.components.ErrorBanner
@@ -157,10 +158,11 @@ fun AssistantScreen(
     onDismissPinChallenge: () -> Unit
 ) {
     val context = LocalContext.current
+    val strings = LocalAppStrings.current
     val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val copiedLabel = stringResource(id = R.string.copied_feedback)
+    val copiedLabel = strings.copiedFeedback
 
     var isTextComposerOpen by rememberSaveable { mutableStateOf(false) }
     var typedPrompt by rememberSaveable { mutableStateOf("") }
@@ -310,7 +312,6 @@ fun AssistantScreen(
                 if (!hasConversation) {
                     GlassWelcomeSubtitleCard(
                         selectedMode = uiState.selectedMode,
-                        selectedLanguage = uiState.selectedLanguage,
                         onNavigateToSecurity = onNavigateToSecurity,
                         isVoiceEnrolled = uiState.isVoiceEnrolled
                     )
@@ -460,19 +461,19 @@ fun AssistantScreen(
                     tint = MaterialTheme.colorScheme.primary
                 )
             },
-            title = { Text("જરૂરી Android પરવાનગી", style = MaterialTheme.typography.titleMedium) },
+            title = { Text(strings.androidPermTitle, style = MaterialTheme.typography.titleMedium) },
             text = { Text(req.explanationGujarati, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 Button(
                     onClick = { onGrantRuntimePermissions(req.permissions) },
                     modifier = Modifier.testTag("grant_action_permissions_button")
                 ) {
-                    Text("પરવાનગી આપો")
+                    Text(strings.grantActionPermBtn)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismissPermissionRequest) {
-                    Text(stringResource(id = R.string.action_cancel))
+                    Text(strings.actionCancel)
                 }
             }
         )
@@ -490,13 +491,13 @@ fun AssistantScreen(
             },
             title = {
                 Text(
-                    text = stringResource(id = R.string.device_admin_card_title),
+                    text = strings.deviceAdminTitle,
                     style = MaterialTheme.typography.titleMedium
                 )
             },
             text = {
                 Text(
-                    text = stringResource(id = R.string.device_admin_explanation),
+                    text = strings.deviceAdminExplanation,
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -508,12 +509,12 @@ fun AssistantScreen(
                     },
                     modifier = Modifier.testTag("activate_admin_dialog_button")
                 ) {
-                    Text(stringResource(id = R.string.action_enable_device_admin))
+                    Text(strings.enableDeviceAdmin)
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismissDeviceAdminPrompt) {
-                    Text(stringResource(id = R.string.action_cancel))
+                    Text(strings.actionCancel)
                 }
             }
         )
@@ -521,14 +522,14 @@ fun AssistantScreen(
 
     uiState.pendingPinChallenge?.let {
         OwnerPinDialog(
-            title = "સિસ્ટમ કમાન્ડ માટે માલિક પિન દાખલ કરો",
-            confirmLabel = stringResource(id = R.string.pin_confirm_button),
+            title = strings.pinDialogPrompt,
+            confirmLabel = strings.pinConfirmBtn,
             onDismiss = onDismissPinChallenge,
             onSubmit = { pin ->
                 if (onSubmitPinForPendingAction(pin)) {
                     null
                 } else {
-                    R.string.pin_mismatch_error
+                    strings.pinMismatchError
                 }
             }
         )
@@ -812,7 +813,7 @@ private fun VoiceCommandDock(
                         onValueChange = onTypedPromptChange,
                         placeholder = {
                             Text(
-                                text = stringResource(id = R.string.hint_type_gujarati),
+                                text = LocalAppStrings.current.hintTypeCommand,
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         },
@@ -929,9 +930,9 @@ private fun VoiceCommandDock(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = when (voicePhase) {
-                                VoicePhase.LISTENING -> stringResource(id = R.string.action_stop_listening)
-                                VoicePhase.SPEAKING -> stringResource(id = R.string.action_stop_speaking)
-                                else -> stringResource(id = R.string.action_speak)
+                                VoicePhase.LISTENING -> LocalAppStrings.current.actionStopListening
+                                VoicePhase.SPEAKING -> LocalAppStrings.current.actionStopSpeaking
+                                else -> LocalAppStrings.current.actionSpeak
                             },
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,

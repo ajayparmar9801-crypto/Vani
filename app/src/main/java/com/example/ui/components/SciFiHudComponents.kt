@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.system.VaniMode
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.BridgeEmerald
 import com.example.viewmodel.VoicePhase
 import com.example.voice.AssistantLanguage
@@ -188,6 +189,7 @@ fun ModeSwitcherHeader(
     selectedMode: VaniMode,
     onSelectMode: (VaniMode) -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -196,6 +198,11 @@ fun ModeSwitcherHeader(
     ) {
         VaniMode.entries.forEach { mode ->
             val isSelected = mode == selectedMode
+            val modeLabel = if (mode == VaniMode.ELDER) {
+                strings.elderModeLabel
+            } else {
+                strings.studentModeLabel
+            }
             Surface(
                 onClick = { onSelectMode(mode) },
                 shape = RoundedCornerShape(16.dp),
@@ -218,7 +225,7 @@ fun ModeSwitcherHeader(
                     .testTag("mode_${mode.wireName}")
             ) {
                 Text(
-                    text = mode.label,
+                    text = modeLabel,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                     color = if (isSelected) {
@@ -244,6 +251,7 @@ fun HudStatusAndLanguageRow(
     onOpenLanguagePicker: () -> Unit,
     onClickSecurity: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -320,9 +328,9 @@ fun HudStatusAndLanguageRow(
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
                     text = when {
-                        isVoiceGuardEnabled -> "GUARD ON"
-                        isVoiceEnrolled -> "PAUSED"
-                        else -> "VOICE LOCK"
+                        isVoiceGuardEnabled -> strings.guardOn
+                        isVoiceEnrolled -> strings.guardPaused
+                        else -> strings.voiceLock
                     },
                     style = MaterialTheme.typography.labelMedium.copy(fontFamily = FontFamily.Monospace),
                     color = if (isVoiceGuardEnabled) {
@@ -341,11 +349,12 @@ fun StatusPill(
     voicePhase: VoicePhase,
     partialTranscript: String
 ) {
+    val strings = LocalAppStrings.current
     val statusText = when (voicePhase) {
-        VoicePhase.IDLE, VoicePhase.READY -> stringResource(id = R.string.status_ready)
-        VoicePhase.LISTENING -> stringResource(id = R.string.status_listening)
-        VoicePhase.THINKING -> stringResource(id = R.string.status_verifying)
-        VoicePhase.SPEAKING -> stringResource(id = R.string.status_speaking)
+        VoicePhase.IDLE, VoicePhase.READY -> strings.statusReady
+        VoicePhase.LISTENING -> strings.statusListening
+        VoicePhase.THINKING -> strings.statusVerifying
+        VoicePhase.SPEAKING -> strings.statusSpeaking
     }
 
     val indicatorColor by animateColorAsState(
@@ -407,18 +416,13 @@ fun StatusPill(
 @Composable
 fun GlassWelcomeSubtitleCard(
     selectedMode: VaniMode,
-    selectedLanguage: AssistantLanguage,
     isVoiceEnrolled: Boolean,
     onNavigateToSecurity: () -> Unit
 ) {
-    val greetingTitle = when {
-        selectedLanguage == AssistantLanguage.HINDI -> "नमस्ते! मैं वाणी हूँ"
-        selectedLanguage == AssistantLanguage.GUJARATI -> "નમસ્તે! હું વાણી છું"
-        else -> "Hello! I am Vani"
-    }
+    val strings = LocalAppStrings.current
     val greetingBody = when (selectedMode) {
-        VaniMode.ELDER -> "વડીલ સંભાળ મોડ સક્રિય છે. સ્પષ્ટ અને શાંત અવાજમાં વાત કરો, દવાનું રિમાઇન્ડર મૂકો, પરિવારને કૉલ કરો અથવા SOS દબાવો."
-        VaniMode.STUDENT -> "વિદ્યાર્થી સ્ટડી મોડ સક્રિય છે. પ્રશ્નનો ફોટો અપલોડ કરો, વિષય સમજો, નોટ્સનો સારાંશ મેળવો અથવા 1 કલાકનો ફોકસ મોડ શરૂ કરો."
+        VaniMode.ELDER -> strings.welcomeElderBody
+        VaniMode.STUDENT -> strings.welcomeStudentBody
     }
 
     Column(
@@ -447,7 +451,7 @@ fun GlassWelcomeSubtitleCard(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = greetingTitle,
+                    text = strings.welcomeTitle,
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center
@@ -471,7 +475,7 @@ fun GlassWelcomeSubtitleCard(
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("માલિક અવાજ સુરક્ષા સેટઅપ કરો")
+                        Text(strings.welcomeEnrollCta)
                     }
                 }
             }
@@ -484,6 +488,7 @@ fun ActionExecutedToast(
     jsonPayload: String,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Surface(
         color = Color(0xFF071A2B).copy(alpha = 0.96f),
         shape = RoundedCornerShape(18.dp),
@@ -522,7 +527,7 @@ fun ActionExecutedToast(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close",
+                        contentDescription = strings.actionClose,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(16.dp)
                     )
@@ -549,6 +554,7 @@ fun PermissionBanner(
     onGrantPermission: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -567,7 +573,7 @@ fun PermissionBanner(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = stringResource(id = R.string.status_permission_needed),
+                text = strings.permissionNeeded,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                 modifier = Modifier
@@ -585,7 +591,7 @@ fun PermissionBanner(
                     .testTag("grant_permission_button")
             ) {
                 Text(
-                    text = stringResource(id = R.string.action_grant_permission),
+                    text = strings.grantPermission,
                     style = MaterialTheme.typography.labelLarge
                 )
             }
@@ -599,6 +605,7 @@ fun ErrorBanner(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val strings = LocalAppStrings.current
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -629,7 +636,7 @@ fun ErrorBanner(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(id = R.string.action_stop_listening),
+                    contentDescription = strings.actionClose,
                     tint = MaterialTheme.colorScheme.onErrorContainer
                 )
             }

@@ -24,6 +24,7 @@ import com.example.system.MedicineReminder
 import com.example.system.StructuredCommand
 import com.example.system.VaniCareStore
 import com.example.system.VaniMode
+import com.example.ui.i18n.stringsForLanguage
 import com.example.voice.AssistantLanguage
 import com.example.voice.AudioCaptureEngine
 import com.example.voice.VoiceCallbacks
@@ -315,7 +316,8 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                     }
                     playReminderChime()
                     if (_uiState.value.isVoiceOutputEnabled) {
-                        voiceController.speak("નમસ્તે, તમારી દવા ${due.medicineName} લેવાનો સમય થઈ ગયો છે.")
+                        val s = stringsForLanguage(_uiState.value.selectedLanguage)
+                        voiceController.speak(String.format(s.reminderDueSpeechFmt, due.medicineName))
                     }
                 }
                 delay(5_000L)
@@ -331,7 +333,8 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun addMedicineReminder(medicineName: String, delayMinutes: Int) {
-        val cleanName = medicineName.trim().ifBlank { "દવા" }
+        val s = stringsForLanguage(_uiState.value.selectedLanguage)
+        val cleanName = medicineName.trim().ifBlank { s.medicineDefaultName }
         val mins = delayMinutes.coerceIn(1, 1440)
         val triggerAt = System.currentTimeMillis() + mins * 60_000L
         val timeFmt = SimpleDateFormat("hh:mm a", Locale.getDefault())
@@ -341,7 +344,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
             triggerAtMillis = triggerAt
         )
         val updated = careStore.addReminder(reminder)
-        val reply = "$cleanName માટે $mins મિનિટ પછી (${reminder.timeLabel}) નું દવાનું રિમાઇન્ડર સેટ થઈ ગયું છે."
+        val reply = String.format(s.reminderSetFmt, cleanName, mins, reminder.timeLabel)
 
         emitActionToast("set_reminder", cleanName, "$mins min", reply)
         _uiState.update {
@@ -381,15 +384,16 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     fun triggerEmergencySos(customNote: String = "") {
+        val s = stringsForLanguage(_uiState.value.selectedLanguage)
         val contact = _uiState.value.emergencyContact
         val sosText = buildString {
             append("🚨 EMERGENCY SOS from Vani! ")
-            if (customNote.isNotBlank()) append(customNote) else append("મને તાત્કાલિક મદદની જરૂર છે, કૃપા કરીને તરત કોલ કરો.")
+            if (customNote.isNotBlank()) append(customNote) else append("Please call me urgently / મને તાત્કાલિક મદદની જરૂર છે.")
         }
         val reply = if (contact.phone.isNotBlank()) {
-            "🚨 ઇમરજન્સી SOS સક્રિય થયું છે. ${contact.name.ifBlank { contact.phone }} ને તરત સંદેશ મોકલવા અથવા કોલ કરવા નીચેના બટન દબાવો."
+            String.format(s.sosActivatedWithContactFmt, contact.name.ifBlank { contact.phone })
         } else {
-            "🚨 ઇમરજન્સી SOS સક્રિય થયું છે. કૃપા કરીને પરિવારનો ફોન નંબર ઉમેરીને તરત WhatsApp, SMS અથવા કોલ કરો."
+            s.sosActivatedNoContact
         }
 
         emitActionToast("emergency_sos", contact.name.ifBlank { "Family" }, sosText, reply)
@@ -453,9 +457,10 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
     // --- Student Mode: Pomodoro Focus Timer ---
 
     fun startFocusMode(minutes: Int = 60) {
+        val s = stringsForLanguage(_uiState.value.selectedLanguage)
         val totalSeconds = minutes.coerceIn(1, 180) * 60
         focusTimerJob?.cancel()
-        val reply = "$minutes મિનિટનો ફોકસ મોડ શરૂ થઈ ગયો છે! અભ્યાસ દરમિયાન Instagram, YouTube અને Facebook અટકાવવામાં આવશે."
+        val reply = String.format(s.focusStartedFmt, minutes)
         emitActionToast("focus_mode", "$minutes minutes", "block_distractions", reply)
 
         _uiState.update {
@@ -483,7 +488,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                     if (next == 0) {
                         _uiState.update { it.copy(isFocusModeActive = false, isFocusPaused = false) }
                         playReminderChime()
-                        val doneMsg = "શાબાશ! તમારો ફોકસ સ્ટડી સેશન પૂર્ણ થયો છે."
+                        val doneMsg = stringsForLanguage(_uiState.value.selectedLanguage).focusDoneSpeech
                         if (_uiState.value.isVoiceOutputEnabled) {
                             voiceController.speak(doneMsg)
                         }
@@ -510,7 +515,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
         val lang = _uiState.value.selectedLanguage
         val mode = _uiState.value.selectedMode
         val promptText = questionPrompt.trim().ifBlank {
-            "આ ફોટોમાં રહેલ પ્રશ્ન અથવા દાખલો સમજીને સરળ પગલાંવાર (step-by-step) સમજાવો."
+            stringsForLanguage(lang).photoDefaultPrompt
         }
         val scaledBitmap = scaleBitmapForAi(bitmap, maxDim = 1280)
 
@@ -668,7 +673,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                     it.copy(
                         voicePhase = VoicePhase.READY,
                         rmsLevel = 0f,
-                        errorBanner = "અવાજ સ્પષ્ટ સંભળાયો નહીં. કૃપા કરીને ફરી બોલો."
+                        errorBanner = stringsForLanguage(_uiState.value.selectedLanguage).voiceUnclearError
                     )
                 }
                 return@launch
@@ -851,13 +856,14 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
             else -> Unit
         }
 
+        val s = stringsForLanguage(_uiState.value.selectedLanguage)
         val command = StructuredCommand(
             transcript = displayLabel,
             action = action,
             target = target,
             targetEnglish = target,
             message = message,
-            reply = "$displayLabel પૂર્ણ થયું."
+            reply = String.format(s.quickActionDoneFmt, displayLabel)
         )
         handleClassifiedCommand(
             command = command,
@@ -1095,7 +1101,7 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                 badge = pending.command.action.wireName.uppercase()
             )
         } else {
-            val deniedText = "માફ કરશો, જરૂરી પરવાનગી વગર આ ક્રિયા પૂર્ણ થઈ શકી નહીં."
+            val deniedText = stringsForLanguage(_uiState.value.selectedLanguage).permissionDeniedError
             _uiState.update {
                 it.copy(
                     messages = it.messages + ChatMessage(isUser = false, text = deniedText, isBlocked = true),
@@ -1359,6 +1365,28 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
                 errorBanner = null,
                 lastVerificationResult = null,
                 lastExecutedJsonToast = null
+            )
+        }
+    }
+
+    fun clearAllLocalUserData() {
+        activeVoiceJob?.cancel()
+        activeGenerationJob?.cancel()
+        focusTimerJob?.cancel()
+        audioCaptureEngine.requestStop()
+        voiceController.stopSpeaking()
+        careStore.clearAllUserData()
+        securityStore.clearAllSecurityData()
+        _uiState.update { current ->
+            AssistantScreenState(
+                selectedMode = current.selectedMode,
+                selectedLanguage = current.selectedLanguage,
+                batteryPercent = current.batteryPercent,
+                isTtsReady = current.isTtsReady,
+                isLanguageTtsSupported = current.isLanguageTtsSupported,
+                isSpeechAvailable = current.isSpeechAvailable,
+                hasMicPermission = current.hasMicPermission,
+                isDeviceAdminActive = current.isDeviceAdminActive
             )
         }
     }

@@ -96,6 +96,10 @@ class OwnerSecurityStore(context: Context) {
             .apply()
     }
 
+    fun clearAllSecurityData() {
+        prefs.edit().clear().apply()
+    }
+
     fun isVoiceEnrolled(): Boolean = prefs.contains(KEY_VOICEPRINT_ENC)
 
     fun isVoiceGuardEnabled(): Boolean =

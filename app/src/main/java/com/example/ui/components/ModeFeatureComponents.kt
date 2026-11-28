@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,17 +59,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.R
 import com.example.system.DeviceActionType
 import com.example.system.EmergencyContact
 import com.example.system.MedicineReminder
 import com.example.system.VaniMode
+import com.example.ui.i18n.AppStrings
+import com.example.ui.i18n.LocalAppStrings
 import com.example.voice.AssistantLanguage
 
 enum class QuickActionKind {
@@ -92,21 +90,21 @@ data class QuickActionSpec(
     val isUrgent: Boolean = false
 )
 
-val ELDER_QUICK_ACTIONS = listOf(
-    QuickActionSpec("quick_elder_call", "📞 દીકરા/પરિવારને કોલ", Icons.Rounded.Call, DeviceActionType.CALL, QuickActionKind.CONTACT_TARGET),
-    QuickActionSpec("quick_elder_video", "📹 WhatsApp વિડીયો કોલ", Icons.Rounded.Videocam, DeviceActionType.WHATSAPP_VIDEO_CALL, QuickActionKind.CONTACT_TARGET),
-    QuickActionSpec("quick_elder_med", "💊 દવાનું રિમાઇન્ડર", Icons.Rounded.Alarm, DeviceActionType.SET_REMINDER, QuickActionKind.MEDICINE_REMINDER),
-    QuickActionSpec("quick_elder_sos", "🚨 ઇમરજન્સી SOS", Icons.Rounded.Emergency, DeviceActionType.EMERGENCY_SOS, QuickActionKind.DIRECT, isUrgent = true),
-    QuickActionSpec("quick_elder_torch", "🔦 ટોર્ચ ચાલુ/બંધ", Icons.Rounded.FlashlightOn, DeviceActionType.FLASHLIGHT, defaultTarget = "toggle"),
-    QuickActionSpec("quick_elder_battery", "🔋 બેટરી", Icons.Rounded.BatteryChargingFull, DeviceActionType.BATTERY)
+fun elderQuickActions(strings: AppStrings) = listOf(
+    QuickActionSpec("quick_elder_call", strings.elderCall, Icons.Rounded.Call, DeviceActionType.CALL, QuickActionKind.CONTACT_TARGET),
+    QuickActionSpec("quick_elder_video", strings.elderVideo, Icons.Rounded.Videocam, DeviceActionType.WHATSAPP_VIDEO_CALL, QuickActionKind.CONTACT_TARGET),
+    QuickActionSpec("quick_elder_med", strings.elderMedicine, Icons.Rounded.Alarm, DeviceActionType.SET_REMINDER, QuickActionKind.MEDICINE_REMINDER),
+    QuickActionSpec("quick_elder_sos", strings.elderSos, Icons.Rounded.Emergency, DeviceActionType.EMERGENCY_SOS, QuickActionKind.DIRECT, isUrgent = true),
+    QuickActionSpec("quick_elder_torch", strings.elderTorch, Icons.Rounded.FlashlightOn, DeviceActionType.FLASHLIGHT, defaultTarget = "toggle"),
+    QuickActionSpec("quick_elder_battery", strings.elderBattery, Icons.Rounded.BatteryChargingFull, DeviceActionType.BATTERY)
 )
 
-val STUDENT_QUICK_ACTIONS = listOf(
-    QuickActionSpec("quick_student_photo", "📸 પ્રશ્નનો ફોટો પાડો", Icons.Rounded.CameraAlt, DeviceActionType.CHAT, QuickActionKind.STUDY_PHOTO),
-    QuickActionSpec("quick_student_topic", "📚 વિષય સમજાવો", Icons.Rounded.MenuBook, DeviceActionType.CHAT, QuickActionKind.STUDY_TOPIC),
-    QuickActionSpec("quick_student_summary", "📝 પાઠનો સારાંશ", Icons.Rounded.Summarize, DeviceActionType.CHAT, QuickActionKind.STUDY_SUMMARY),
-    QuickActionSpec("quick_student_focus", "⏱️ 1 કલાક ફોકસ મોડ", Icons.Rounded.Timer, DeviceActionType.FOCUS_MODE, defaultTarget = "60"),
-    QuickActionSpec("quick_student_torch", "🔦 ટોર્ચ", Icons.Rounded.FlashlightOn, DeviceActionType.FLASHLIGHT, defaultTarget = "toggle")
+fun studentQuickActions(strings: AppStrings) = listOf(
+    QuickActionSpec("quick_student_photo", strings.studentPhoto, Icons.Rounded.CameraAlt, DeviceActionType.CHAT, QuickActionKind.STUDY_PHOTO),
+    QuickActionSpec("quick_student_topic", strings.studentTopic, Icons.Rounded.MenuBook, DeviceActionType.CHAT, QuickActionKind.STUDY_TOPIC),
+    QuickActionSpec("quick_student_summary", strings.studentSummary, Icons.Rounded.Summarize, DeviceActionType.CHAT, QuickActionKind.STUDY_SUMMARY),
+    QuickActionSpec("quick_student_focus", strings.studentFocus, Icons.Rounded.Timer, DeviceActionType.FOCUS_MODE, defaultTarget = "60"),
+    QuickActionSpec("quick_student_torch", strings.studentTorch, Icons.Rounded.FlashlightOn, DeviceActionType.FLASHLIGHT, defaultTarget = "toggle")
 )
 
 @Composable
@@ -114,7 +112,11 @@ fun ModeQuickActionStrip(
     selectedMode: VaniMode,
     onActionClick: (QuickActionSpec) -> Unit
 ) {
-    val specs = if (selectedMode == VaniMode.ELDER) ELDER_QUICK_ACTIONS else STUDENT_QUICK_ACTIONS
+    val strings = LocalAppStrings.current
+    val specs = remember(selectedMode, strings) {
+        if (selectedMode == VaniMode.ELDER) elderQuickActions(strings) else studentQuickActions(strings)
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -173,6 +175,7 @@ fun EmergencySosAlertCard(
     onEditContact: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Surface(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.95f),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.error),
@@ -189,7 +192,7 @@ fun EmergencySosAlertCard(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "🚨 ઇમરજન્સી SOS સક્રિય",
+                    text = strings.sosActiveTitle,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onErrorContainer
@@ -197,21 +200,21 @@ fun EmergencySosAlertCard(
                 IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Close SOS",
+                        contentDescription = strings.actionClose,
                         tint = MaterialTheme.colorScheme.onErrorContainer
                     )
                 }
             }
             Text(
                 text = if (contact.phone.isNotBlank()) {
-                    "પરિવાર: ${contact.name.ifBlank { "Family" }} (${contact.phone})"
+                    "${strings.sosFamilyPrefix}: ${contact.name.ifBlank { strings.sosFamilyPrefix }} (${contact.phone})"
                 } else {
-                    "પરિવારનો નંબર સેટ કરેલ નથી — નીચે સેટ કરો."
+                    strings.sosNoNumber
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onErrorContainer
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.size(8.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -222,12 +225,12 @@ fun EmergencySosAlertCard(
                     onClick = onWhatsAppSos,
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
                 ) {
-                    Text("WhatsApp SOS")
+                    Text(strings.sosWhatsAppBtn)
                 }
                 Button(onClick = onSmsSos) {
                     Icon(Icons.Rounded.Sms, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("SMS SOS")
+                    Text(strings.sosSmsBtn)
                 }
                 Button(
                     onClick = onCallSos,
@@ -235,10 +238,10 @@ fun EmergencySosAlertCard(
                 ) {
                     Icon(Icons.Rounded.Call, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Call")
+                    Text(strings.sosCallBtn)
                 }
                 OutlinedButton(onClick = onEditContact) {
-                    Text("નંબર સેટ")
+                    Text(strings.sosSetNumberBtn)
                 }
             }
         }
@@ -250,6 +253,7 @@ fun TriggeredReminderBanner(
     reminder: MedicineReminder,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     Surface(
         color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.94f),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
@@ -268,7 +272,7 @@ fun TriggeredReminderBanner(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "💊 દવાનો સમય થયો (${reminder.timeLabel})",
+                    text = "${strings.medicineTimeTitle} (${reminder.timeLabel})",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -280,7 +284,7 @@ fun TriggeredReminderBanner(
                 )
             }
             Button(onClick = onDismiss) {
-                Text("લીધી ✓")
+                Text(strings.medicineTakenBtn)
             }
         }
     }
@@ -293,6 +297,7 @@ fun StudentFocusTimerCard(
     onTogglePause: () -> Unit,
     onStop: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     val mins = secondsRemaining / 60
     val secs = secondsRemaining % 60
     val formatted = String.format("%02d:%02d", mins, secs)
@@ -315,13 +320,13 @@ fun StudentFocusTimerCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "⏱️ FOCUS MODE • $formatted",
+                    text = "${strings.focusModeTitle} • $formatted",
                     style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "Instagram / YouTube / Facebook અટકાવેલ છે",
+                    text = strings.focusModeBlockedDesc,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -352,9 +357,10 @@ fun GlobalLanguagePickerDialog(
     onSelect: (AssistantLanguage) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("🌐 વૈશ્વિક ભાષા પસંદ કરો (Global Languages)") },
+        title = { Text(strings.globalLangTitle) },
         text = {
             LazyColumn(
                 modifier = Modifier
@@ -385,7 +391,7 @@ fun GlobalLanguagePickerDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.action_cancel))
+                Text(strings.actionCancel)
             }
         }
     )
@@ -398,22 +404,23 @@ fun MedicineReminderDialog(
     onDeleteReminder: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var medicineName by remember { mutableStateOf("") }
     var delayMinutes by remember { mutableIntStateOf(15) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("💊 દવાનું રિમાઇન્ડર") },
+        title = { Text(strings.medicineDialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = medicineName,
                     onValueChange = { medicineName = it },
-                    label = { Text("દવાનું નામ (દા.ત. BP ની ગોળી)") },
+                    label = { Text(strings.medicineNameHint) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
-                Text("કેટલી મિનિટ પછી યાદ અપાવું?", style = MaterialTheme.typography.bodyMedium)
+                Text(strings.medicineDelayQuestion, style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(1, 15, 30, 60).forEach { mins ->
                         FilterChip(
@@ -424,7 +431,7 @@ fun MedicineReminderDialog(
                     }
                 }
                 if (existingReminders.isNotEmpty()) {
-                    Text("સેટ કરેલ રિમાઇન્ડર:", style = MaterialTheme.typography.labelLarge)
+                    Text(strings.medicineExistingTitle, style = MaterialTheme.typography.labelLarge)
                     existingReminders.take(3).forEach { r ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -437,7 +444,7 @@ fun MedicineReminderDialog(
                                 modifier = Modifier.weight(1f)
                             )
                             IconButton(onClick = { onDeleteReminder(r.id) }) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Delete reminder")
+                                Icon(Icons.Rounded.Close, contentDescription = strings.actionClose)
                             }
                         }
                     }
@@ -447,15 +454,15 @@ fun MedicineReminderDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onAddReminder(medicineName.ifBlank { "દવા" }, delayMinutes)
+                    onAddReminder(medicineName.ifBlank { strings.medicineDefaultName }, delayMinutes)
                     onDismiss()
                 }
             ) {
-                Text("સેટ કરો")
+                Text(strings.actionSave)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(strings.actionCancel) }
         }
     )
 }
@@ -466,25 +473,26 @@ fun EmergencyContactDialog(
     onSave: (String, String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var name by remember { mutableStateOf(current.name) }
     var phone by remember { mutableStateOf(current.phone) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("🚨 ઇમરજન્સી પરિવાર નંબર") },
+        title = { Text(strings.sosDialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("પરિવારના સભ્યનું નામ") },
+                    label = { Text(strings.sosMemberNameHint) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = phone,
                     onValueChange = { phone = it },
-                    label = { Text("મોબાઇલ નંબર") },
+                    label = { Text(strings.sosPhoneHint) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
@@ -499,11 +507,11 @@ fun EmergencyContactDialog(
                 },
                 enabled = phone.isNotBlank()
             ) {
-                Text("સેવ કરો")
+                Text(strings.actionSave)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(strings.actionCancel) }
         }
     )
 }
@@ -514,18 +522,19 @@ fun StudyPhotoActionDialog(
     onPickGallery: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var questionPrompt by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("📸 પ્રશ્નનો ફોટો સમજાવો") },
+        title = { Text(strings.photoDialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = questionPrompt,
                     onValueChange = { questionPrompt = it },
-                    label = { Text("શું પૂછવું છે? (વૈકલ્પિક)") },
-                    placeholder = { Text("દા.ત. આ ગણિતનો દાખલો સ્ટેપ-બાય-સ્ટેપ સમજાવો") },
+                    label = { Text(strings.photoQuestionHint) },
+                    placeholder = { Text(strings.photoQuestionPlaceholder) },
                     maxLines = 2,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -539,7 +548,7 @@ fun StudyPhotoActionDialog(
                     ) {
                         Icon(Icons.Rounded.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("કેમેરા")
+                        Text(strings.photoCameraBtn)
                     }
                     OutlinedButton(
                         onClick = { onPickGallery(questionPrompt) },
@@ -547,14 +556,14 @@ fun StudyPhotoActionDialog(
                     ) {
                         Icon(Icons.Rounded.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text("ગેલેરી")
+                        Text(strings.photoGalleryBtn)
                     }
                 }
             }
         },
         confirmButton = {},
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(strings.actionCancel) }
         }
     )
 }
@@ -565,19 +574,20 @@ fun StudyTopicSummaryDialog(
     onSubmit: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var inputText by remember { mutableStateOf("") }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(if (isSummaryMode) "📝 પાઠનો સારાંશ મેળવો" else "📚 વિષય સરળતાથી સમજો")
+            Text(if (isSummaryMode) strings.summaryDialogTitle else strings.topicDialogTitle)
         },
         text = {
             OutlinedTextField(
                 value = inputText,
                 onValueChange = { inputText = it },
                 label = {
-                    Text(if (isSummaryMode) "લાંબો પાઠ કે નોટ્સ પેસ્ટ કરો" else "વિષયનું નામ લખો (દા.ત. પ્રકાશસંશ્લેષણ)")
+                    Text(if (isSummaryMode) strings.summaryHint else strings.topicHint)
                 },
                 maxLines = 5,
                 modifier = Modifier.fillMaxWidth()
@@ -587,20 +597,20 @@ fun StudyTopicSummaryDialog(
             Button(
                 onClick = {
                     val prompt = if (isSummaryMode) {
-                        "આ પાઠ કે નોટ્સનો સરળ અને મુદ્દાસર સારાંશ આપો:\n$inputText"
+                        "Summarize these study notes into clear bullet points:\n$inputText"
                     } else {
-                        "મને '$inputText' વિષય ઉદાહરણ સાથે સરળ શબ્દોમાં સમજાવો."
+                        "Explain the topic '$inputText' clearly with simple examples."
                     }
                     onSubmit(prompt)
                     onDismiss()
                 },
                 enabled = inputText.isNotBlank()
             ) {
-                Text("સમજાવો")
+                Text(strings.explainBtn)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.action_cancel)) }
+            TextButton(onClick = onDismiss) { Text(strings.actionCancel) }
         }
     )
 }
@@ -611,6 +621,7 @@ fun QuickTargetDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String) -> Unit
 ) {
+    val strings = LocalAppStrings.current
     var target by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
 
@@ -629,7 +640,7 @@ fun QuickTargetDialog(
                 OutlinedTextField(
                     value = target,
                     onValueChange = { target = it },
-                    label = { Text("કોન્ટેક્ટ નામ અથવા ફોન નંબર") },
+                    label = { Text(strings.contactTargetHint) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -639,7 +650,7 @@ fun QuickTargetDialog(
                     OutlinedTextField(
                         value = message,
                         onValueChange = { message = it },
-                        label = { Text("મેસેજ") },
+                        label = { Text(strings.whatsappMsgHint) },
                         maxLines = 3,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -654,12 +665,12 @@ fun QuickTargetDialog(
                 enabled = target.isNotBlank(),
                 modifier = Modifier.testTag("quick_action_confirm_button")
             ) {
-                Text("ચલાવો")
+                Text(strings.actionRun)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.action_cancel))
+                Text(strings.actionCancel)
             }
         }
     )

@@ -105,6 +105,30 @@ class VaniCareStore(context: Context) {
         return updated
     }
 
+    fun hasAcceptedPreLoginPolicy(): Boolean =
+        prefs.getBoolean(KEY_POLICY_ACCEPTED, false)
+
+    fun setAcceptedPreLoginPolicy(accepted: Boolean) {
+        prefs.edit().putBoolean(KEY_POLICY_ACCEPTED, accepted).apply()
+    }
+
+    fun isPreLoginDataSaveEnabled(): Boolean =
+        prefs.getBoolean(KEY_DATA_SAVE_ENABLED, true)
+
+    fun setPreLoginDataSaveEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_DATA_SAVE_ENABLED, enabled).apply()
+    }
+
+    fun clearAllUserData() {
+        prefs.edit()
+            .remove(KEY_SOS_NAME)
+            .remove(KEY_SOS_PHONE)
+            .remove(KEY_REMINDERS)
+            .remove(KEY_POLICY_ACCEPTED)
+            .remove(KEY_DATA_SAVE_ENABLED)
+            .apply()
+    }
+
     private fun saveReminders(list: List<MedicineReminder>) {
         val arr = JSONArray()
         list.forEach { r ->
@@ -127,5 +151,7 @@ class VaniCareStore(context: Context) {
         private const val KEY_SOS_NAME = "vani_sos_name"
         private const val KEY_SOS_PHONE = "vani_sos_phone"
         private const val KEY_REMINDERS = "vani_medicine_reminders"
+        private const val KEY_POLICY_ACCEPTED = "vani_policy_accepted"
+        private const val KEY_DATA_SAVE_ENABLED = "vani_data_save_enabled"
     }
 }

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-geminivo-0f916fa5-d48a-4978-a9e1-94d87abd5ea1</string>
     <string name="recaptcha_site_key" translatable="false">6Lcm_TUuAAAAABKARwLXvYOjPcBGB_0_bmFi1gJ2</string>
 </resources>
