@@ -1,0 +1,6 @@
+{
+  "name": "Vaani AI",
+  "description": "Gujarati voice-first personal AI assistant with speech recognition, Gemini responses, and Gujarati text-to-speech.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

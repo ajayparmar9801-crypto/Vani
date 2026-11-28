@@ -1,0 +1,97 @@
+<resources>
+    <string name="app_name">Vaani AI</string>
+    <string name="brand_subtitle">ગુજરાતી વૉઇસ અને સિસ્ટમ સહાયક</string>
+    <string name="device_admin_label">Vaani AI સિસ્ટમ લોક</string>
+    <string name="device_admin_description">માલિકના અવાજની ચકાસણી પછી ફોનની સ્ક્રીન સુરક્ષિત રીતે લોક કરવા માટે.</string>
+    <string name="device_admin_explanation">તમે "ફોન લોક કરો" કહો ત્યારે તમારા અવાજની ચકાસણી કરીને Android સિસ્ટમ સ્ક્રીન લોક કરવા માટે પરવાનગી જરૂરી છે.</string>
+
+    <string name="nav_assistant">વાણી સહાયક</string>
+    <string name="nav_security">માલિક સુરક્ષા</string>
+
+    <string name="status_ready">હેલો! હું તૈયાર છું. નીચેનું બટન દબાવીને બોલો…</string>
+    <string name="status_listening">સાંભળી રહ્યો છું…</string>
+    <string name="status_verifying">અવાજ અને કમાન્ડ ચકાસી રહ્યો છું…</string>
+    <string name="status_thinking">વિચારી રહ્યો છું…</string>
+    <string name="status_speaking">બોલી રહ્યો છું…</string>
+    <string name="status_permission_needed">અવાજ ઓળખવા અને બોલવા માટે માઇક્રોફોનની પરવાનગી જરૂરી છે.</string>
+
+    <string name="action_speak">બોલો</string>
+    <string name="action_stop_listening">બંધ કરો</string>
+    <string name="action_stop_speaking">અવાજ બંધ કરો</string>
+    <string name="action_grant_permission">માઇક પરવાનગી આપો</string>
+    <string name="action_send">મોકલો</string>
+
+    <string name="hint_type_gujarati">ગુજરાતીમાં કમાન્ડ અથવા પ્રશ્ન લખો…</string>
+    <string name="label_you">તમે</string>
+    <string name="label_assistant">વાણી AI</string>
+    <string name="empty_title">નમસ્તે! હું વાણી છું</string>
+    <string name="empty_subtitle">માલિકનો અવાજ નોંધીને ફોન ઓપરેટ કરો, સેટિંગ્સ ખોલો અથવા સિસ્ટમ લોક કરો.</string>
+
+    <string name="prompt_chip_lock">મારો ફોન લોક કરો</string>
+    <string name="prompt_chip_torch">ટોર્ચ ચાલુ કરો</string>
+    <string name="prompt_chip_wifi">વાઇફાઇ સેટિંગ્સ ખોલો</string>
+    <string name="prompt_chip_battery">મારા ફોનની બેટરી કેટલી છે?</string>
+
+    <string name="guard_active_badge">માલિક વૉઇસ ગાર્ડ: સક્રિય</string>
+    <string name="guard_unenrolled_badge">માલિક અવાજ નોંધાયેલ નથી</string>
+    <string name="guard_paused_badge">વૉઇસ ગાર્ડ: બંધ</string>
+    <string name="system_lock_ready">સિસ્ટમ લોક: તૈયાર</string>
+    <string name="system_lock_needed">સિસ્ટમ લોક સેટઅપ બાકી</string>
+
+    <string name="security_title">માલિક અવાજ અને સિસ્ટમ સુરક્ષા</string>
+    <string name="security_subtitle">માત્ર તમારા અવાજથી મોબાઇલ ઓપરેટ અને લોક કરવા માટેનું સુરક્ષા કેન્દ્ર</string>
+
+    <string name="voiceprint_card_title">માલિકનું વૉઇસપ્રિન્ટ (અવાજ ઓળખ)</string>
+    <string name="voiceprint_enrolled_desc">તમારો અવાજ સુરક્ષિત રીતે Keystore વડે એન્ક્રિપ્ટ થઈને સેવ છે.</string>
+    <string name="voiceprint_not_enrolled_desc">અજાણ્યા વ્યક્તિ તમારા ફોનને ઓપરેટ કે લોક ન કરી શકે તે માટે ૩ વાક્ય બોલીને તમારો અવાજ નોંધો.</string>
+    <string name="action_start_enrollment">મારો અવાજ નોંધો</string>
+    <string name="action_reenroll">ફરીથી અવાજ નોંધો</string>
+    <string name="action_delete_voiceprint">વૉઇસપ્રિન્ટ કાઢી નાખો</string>
+    <string name="action_test_voice">મારો અવાજ ટેસ્ટ કરો</string>
+    <string name="action_record_sample">નમૂનો રેકોર્ડ કરો</string>
+    <string name="action_stop_sample">રેકોર્ડિંગ પૂર્ણ કરો</string>
+    <string name="action_cancel">રદ કરો</string>
+
+    <string name="toggle_voice_guard_title">અજાણ્યા અવાજને અટકાવો (Voice Guard)</string>
+    <string name="toggle_voice_guard_desc">સિસ્ટમ લોક અને મોબાઇલ કંટ્રોલ માત્ર માલિકના અવાજથી જ ચાલશે.</string>
+
+    <string name="sensitivity_label">અવાજ મેચ ચોકસાઈ</string>
+    <string name="sensitivity_flexible">સરળ</string>
+    <string name="sensitivity_balanced">સંતુલિત</string>
+    <string name="sensitivity_strict">કડક</string>
+
+    <string name="device_admin_card_title">Android સિસ્ટમ સ્ક્રીન લોક</string>
+    <string name="device_admin_active_desc">ડિવાઇસ એડમિન સક્રિય છે. "ફોન લોક કરો" કહેતા જ સિસ્ટમ સ્ક્રીન લોક થશે.</string>
+    <string name="device_admin_inactive_desc">અવાજથી ફોનની સ્ક્રીન લોક કરવા માટે Android Device Admin પરવાનગી ચાલુ કરો.</string>
+    <string name="action_enable_device_admin">સિસ્ટમ લોક એક્ટિવેટ કરો</string>
+    <string name="action_disable_device_admin">સિસ્ટમ લોક બંધ કરો</string>
+    <string name="action_lock_now_test">અત્યારે ફોન લોક કરો</string>
+
+    <string name="pin_card_title">માલિક સુરક્ષા પિન (બેકઅપ)</string>
+    <string name="pin_set_desc">ટાઇપ કરેલા સિસ્ટમ કમાન્ડ કે સેટિંગ્સ બદલવા માટે ૪ અંકનો સુરક્ષા પિન સેટ છે.</string>
+    <string name="pin_unset_desc">અવાજ ઉપરાંત ટાઇપ કરેલા સિસ્ટમ કમાન્ડની ચકાસણી માટે ૪ અંકનો સુરક્ષા પિન સેટ કરો.</string>
+    <string name="action_set_pin">પિન સેટ / બદલો</string>
+    <string name="pin_dialog_title">માલિક સુરક્ષા પિન</string>
+    <string name="pin_dialog_hint">૪ થી ૬ અંકનો પિન દાખલ કરો</string>
+    <string name="pin_confirm_button">ચકાસો</string>
+    <string name="pin_save_button">પિન સેવ કરો</string>
+    <string name="pin_invalid_error">કૃપા કરીને ૪ થી ૬ અંકનો માન્ય નંબર દાખલ કરો.</string>
+    <string name="pin_mismatch_error">પિન ખોટો છે. ફરી પ્રયત્ન કરો.</string>
+
+    <string name="audit_log_title">સુરક્ષા અને કમાન્ડ લોગ</string>
+    <string name="audit_log_empty">હજુ સુધી કોઈ સિસ્ટમ કમાન્ડ કે અવાજ ચકાસણી થઈ નથી.</string>
+
+    <string name="error_empty_response">માફ કરશો, મને જવાબ મળ્યો નહીં. ફરી પ્રયત્ન કરો.</string>
+    <string name="error_timeout">જવાબ આવવામાં સમય લાગ્યો (60 સેકન્ડ). કૃપા કરીને ફરી પ્રયત્ન કરો.</string>
+    <string name="error_generic_prefix">ભૂલ આવી: %1$s</string>
+    <string name="copied_feedback">જવાબ કૉપિ થયો</string>
+
+    <string name="cd_assistant_orb">વાણી AI સહાયક વિઝ્યુઅલ ઓર્બ</string>
+    <string name="cd_mic_button">માઇક્રોફોન વડે ગુજરાતીમાં બોલો</string>
+    <string name="cd_voice_toggle">અવાજ ચાલુ કે બંધ કરો</string>
+    <string name="cd_clear_chat">વાતચીત સાફ કરો</string>
+    <string name="cd_keyboard_toggle">કીબોર્ડ વડે ટાઇપ કરો</string>
+    <string name="cd_send_message">સંદેશ મોકલો</string>
+    <string name="cd_replay_message">જવાબ ફરીથી બોલીને સંભળાવો</string>
+    <string name="cd_copy_message">જવાબ ક્લિપબોર્ડ પર કૉપિ કરો</string>
+</resources>
