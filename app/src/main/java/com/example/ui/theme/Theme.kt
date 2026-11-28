@@ -10,23 +10,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 private val DarkColorScheme = darkColorScheme(
-    primary = CyanElectric,
+    primary = CyanPlasma,
     onPrimary = CyanOnPrimary,
-    primaryContainer = TealContainer,
-    onPrimaryContainer = MintGlow,
-    secondary = TealDeep,
+    primaryContainer = DeepBlueContainer,
+    onPrimaryContainer = Color(0xFFB8F5FF),
+    secondary = ElectricBlue,
     onSecondary = Color.White,
-    secondaryContainer = ObsidianSurfaceVariant,
+    secondaryContainer = GlassSurfaceElevated,
     onSecondaryContainer = TextPrimary,
-    tertiary = MintGlow,
-    onTertiary = CyanOnPrimary,
-    background = ObsidianBg,
+    tertiary = NeonViolet,
+    onTertiary = Color.White,
+    background = DeepSpaceBg,
     onBackground = TextPrimary,
-    surface = ObsidianSurface,
+    surface = GlassSurface,
     onSurface = TextPrimary,
-    surfaceVariant = ObsidianSurfaceVariant,
+    surfaceVariant = GlassSurfaceElevated,
     onSurfaceVariant = TextSecondary,
-    outline = ObsidianOutline,
+    outline = HudOutline,
     error = ErrorCoral,
     onError = Color(0xFF2E040C),
     errorContainer = ErrorContainerDark,
@@ -60,13 +60,14 @@ private val VaaniShapes = Shapes(
 @Composable
 fun VaaniTheme(
     darkTheme: Boolean = true,
+    elderMode: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = VaaniTypography,
+        typography = buildVaaniTypography(elderMode = elderMode),
         shapes = VaaniShapes,
         content = content
     )

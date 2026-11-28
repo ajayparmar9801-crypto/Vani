@@ -1,5 +1,14 @@
 package com.example.ui.screens
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ImageDecoder
+import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -8,10 +17,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,34 +39,21 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Keyboard
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -71,6 +68,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -78,21 +76,51 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.system.DeviceActionType
+import com.example.system.VaniMode
+import com.example.ui.components.ActionExecutedToast
+import com.example.ui.components.EmergencyContactDialog
+import com.example.ui.components.EmergencySosAlertCard
+import com.example.ui.components.ErrorBanner
+import com.example.ui.components.GlassWelcomeSubtitleCard
+import com.example.ui.components.GlobalLanguagePickerDialog
+import com.example.ui.components.HudStatusAndLanguageRow
+import com.example.ui.components.MedicineReminderDialog
+import com.example.ui.components.ModeQuickActionStrip
+import com.example.ui.components.ModeSwitcherHeader
+import com.example.ui.components.PermissionBanner
+import com.example.ui.components.QuickActionKind
+import com.example.ui.components.QuickActionSpec
+import com.example.ui.components.QuickTargetDialog
+import com.example.ui.components.SciFiTopHudBar
+import com.example.ui.components.StatusPill
+import com.example.ui.components.StudentFocusTimerCard
+import com.example.ui.components.StudyPhotoActionDialog
+import com.example.ui.components.StudyTopicSummaryDialog
+import com.example.ui.components.TriggeredReminderBanner
 import com.example.ui.components.VoiceOrb
 import com.example.viewmodel.AssistantScreenState
 import com.example.viewmodel.ChatMessage
 import com.example.viewmodel.VoicePhase
+import com.example.voice.AssistantLanguage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun AssistantScreen(
@@ -101,16 +129,34 @@ fun AssistantScreen(
     onMicClick: () -> Unit,
     onRequestMicPermission: () -> Unit,
     onSendPrompt: (String) -> Unit,
+    onQuickAction: (DeviceActionType, String, String, String) -> Unit,
+    onSelectMode: (VaniMode) -> Unit,
+    onSelectLanguage: (AssistantLanguage) -> Unit,
+    onAnalyzeStudyImage: (Bitmap, String) -> Unit,
+    onAddMedicineReminder: (String, Int) -> Unit,
+    onDeleteReminder: (String) -> Unit,
+    onDismissTriggeredReminder: () -> Unit,
+    onSaveEmergencyContact: (String, String) -> Unit,
+    onSendSosWhatsApp: () -> Unit,
+    onSendSosSms: () -> Unit,
+    onCallEmergencyContact: () -> Unit,
+    onDismissEmergencySos: () -> Unit,
+    onToggleFocusPause: () -> Unit,
+    onStopFocusMode: () -> Unit,
     onToggleVoiceOutput: () -> Unit,
     onReplayMessage: (String) -> Unit,
     onClearConversation: () -> Unit,
     onDismissError: () -> Unit,
+    onDismissActionToast: () -> Unit,
     onNavigateToSecurity: () -> Unit,
     onEnableDeviceAdmin: () -> Unit,
     onDismissDeviceAdminPrompt: () -> Unit,
+    onGrantRuntimePermissions: (List<String>) -> Unit,
+    onDismissPermissionRequest: () -> Unit,
     onSubmitPinForPendingAction: (String) -> Boolean,
     onDismissPinChallenge: () -> Unit
 ) {
+    val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val clipboardManager = LocalClipboardManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -118,102 +164,317 @@ fun AssistantScreen(
 
     var isTextComposerOpen by rememberSaveable { mutableStateOf(false) }
     var typedPrompt by rememberSaveable { mutableStateOf("") }
+    var pendingContactDialogSpec by remember { mutableStateOf<QuickActionSpec?>(null) }
+    var showLanguagePicker by remember { mutableStateOf(false) }
+    var showMedicineDialog by remember { mutableStateOf(false) }
+    var showEmergencyContactDialog by remember { mutableStateOf(false) }
+    var showStudyPhotoDialog by remember { mutableStateOf(false) }
+    var studyTopicSummaryMode by remember { mutableStateOf<Boolean?>(null) }
+    var pendingPhotoPrompt by remember { mutableStateOf("") }
 
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        AssistantTopBar(
-            isVoiceOutputEnabled = uiState.isVoiceOutputEnabled,
-            hasMessages = uiState.messages.isNotEmpty(),
-            onToggleVoiceOutput = onToggleVoiceOutput,
-            onClearConversation = onClearConversation
-        )
+    val cameraPreviewLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicturePreview()
+    ) { bitmap ->
+        if (bitmap != null) {
+            onAnalyzeStudyImage(bitmap, pendingPhotoPrompt)
+        }
+    }
 
-        SecurityChipsRow(
-            isVoiceEnrolled = uiState.isVoiceEnrolled,
-            isVoiceGuardEnabled = uiState.isVoiceGuardEnabled,
-            isDeviceAdminActive = uiState.isDeviceAdminActive,
-            onClickSecurity = onNavigateToSecurity,
-            onClickSystemLock = {
-                if (uiState.isDeviceAdminActive) {
-                    onNavigateToSecurity()
-                } else {
-                    onEnableDeviceAdmin()
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            coroutineScope.launch {
+                val bitmap = decodeBitmapFromUri(context, uri)
+                if (bitmap != null) {
+                    onAnalyzeStudyImage(bitmap, pendingPhotoPrompt)
                 }
             }
-        )
+        }
+    }
 
-        StatusStrip(
-            voicePhase = uiState.voicePhase,
-            partialTranscript = uiState.partialTranscript
-        )
+    LaunchedEffect(uiState.lastExecutedJsonToast) {
+        if (uiState.lastExecutedJsonToast != null) {
+            delay(4_500L)
+            onDismissActionToast()
+        }
+    }
 
-        AnimatedVisibility(
-            visible = !uiState.hasMicPermission,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            PermissionBanner(
-                onGrantPermission = onRequestMicPermission,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            SciFiTopHudBar(
+                batteryPercent = uiState.batteryPercent,
+                isVoiceOutputEnabled = uiState.isVoiceOutputEnabled,
+                hasMessages = uiState.messages.isNotEmpty(),
+                onToggleVoiceOutput = onToggleVoiceOutput,
+                onClearConversation = onClearConversation
+            )
+
+            ModeSwitcherHeader(
+                selectedMode = uiState.selectedMode,
+                onSelectMode = onSelectMode
+            )
+
+            HudStatusAndLanguageRow(
+                selectedLanguage = uiState.selectedLanguage,
+                isVoiceGuardEnabled = uiState.isVoiceGuardEnabled,
+                isVoiceEnrolled = uiState.isVoiceEnrolled,
+                onOpenLanguagePicker = { showLanguagePicker = true },
+                onClickSecurity = onNavigateToSecurity
+            )
+
+            AnimatedVisibility(visible = uiState.isEmergencySosActive) {
+                EmergencySosAlertCard(
+                    contact = uiState.emergencyContact,
+                    onWhatsAppSos = onSendSosWhatsApp,
+                    onSmsSos = onSendSosSms,
+                    onCallSos = onCallEmergencyContact,
+                    onEditContact = { showEmergencyContactDialog = true },
+                    onDismiss = onDismissEmergencySos
+                )
+            }
+
+            uiState.activeTriggeredReminder?.let { reminder ->
+                TriggeredReminderBanner(
+                    reminder = reminder,
+                    onDismiss = onDismissTriggeredReminder
+                )
+            }
+
+            AnimatedVisibility(visible = uiState.isFocusModeActive) {
+                StudentFocusTimerCard(
+                    secondsRemaining = uiState.focusSecondsRemaining,
+                    isPaused = uiState.isFocusPaused,
+                    onTogglePause = onToggleFocusPause,
+                    onStop = onStopFocusMode
+                )
+            }
+
+            AnimatedVisibility(
+                visible = !uiState.hasMicPermission,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                PermissionBanner(
+                    onGrantPermission = onRequestMicPermission,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                )
+            }
+
+            AnimatedVisibility(
+                visible = uiState.errorBanner != null,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                uiState.errorBanner?.let { errorMsg ->
+                    ErrorBanner(
+                        message = errorMsg,
+                        onDismiss = onDismissError,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            val hasConversation = uiState.messages.isNotEmpty()
+            val hasAlertBanner = uiState.isEmergencySosActive ||
+                uiState.activeTriggeredReminder != null ||
+                uiState.isFocusModeActive
+            val orbSize = when {
+                hasConversation || hasAlertBanner -> 114.dp
+                else -> 178.dp
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = if (hasConversation || hasAlertBanner) 2.dp else 8.dp, bottom = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                VoiceOrb(
+                    voicePhase = uiState.voicePhase,
+                    rmsLevel = uiState.rmsLevel,
+                    size = orbSize
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                StatusPill(
+                    voicePhase = uiState.voicePhase,
+                    partialTranscript = uiState.partialTranscript
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+            ) {
+                if (!hasConversation) {
+                    GlassWelcomeSubtitleCard(
+                        selectedMode = uiState.selectedMode,
+                        selectedLanguage = uiState.selectedLanguage,
+                        onNavigateToSecurity = onNavigateToSecurity,
+                        isVoiceEnrolled = uiState.isVoiceEnrolled
+                    )
+                } else {
+                    ConversationList(
+                        messages = uiState.messages,
+                        userLabel = uiState.selectedLanguage.userLabel,
+                        onReplayMessage = onReplayMessage,
+                        onCopyMessage = { text ->
+                            clipboardManager.setText(AnnotatedString(text))
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar(copiedLabel)
+                            }
+                        }
+                    )
+                }
+            }
+
+            ModeQuickActionStrip(
+                selectedMode = uiState.selectedMode,
+                onActionClick = { spec ->
+                    when (spec.kind) {
+                        QuickActionKind.DIRECT ->
+                            onQuickAction(spec.action, spec.defaultTarget, "", spec.label)
+                        QuickActionKind.CONTACT_TARGET ->
+                            pendingContactDialogSpec = spec
+                        QuickActionKind.MEDICINE_REMINDER ->
+                            showMedicineDialog = true
+                        QuickActionKind.STUDY_PHOTO ->
+                            showStudyPhotoDialog = true
+                        QuickActionKind.STUDY_TOPIC ->
+                            studyTopicSummaryMode = false
+                        QuickActionKind.STUDY_SUMMARY ->
+                            studyTopicSummaryMode = true
+                    }
+                }
+            )
+
+            VoiceCommandDock(
+                voicePhase = uiState.voicePhase,
+                rmsLevel = uiState.rmsLevel,
+                isTextComposerOpen = isTextComposerOpen,
+                typedPrompt = typedPrompt,
+                onTypedPromptChange = { typedPrompt = it },
+                onToggleComposer = { isTextComposerOpen = !isTextComposerOpen },
+                onSendTyped = {
+                    val trimmed = typedPrompt.trim()
+                    if (trimmed.isNotEmpty()) {
+                        onSendPrompt(trimmed)
+                        typedPrompt = ""
+                        keyboardController?.hide()
+                    }
+                },
+                onMicClick = onMicClick
             )
         }
 
         AnimatedVisibility(
-            visible = uiState.errorBanner != null,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically()
-        ) {
-            uiState.errorBanner?.let { errorMsg ->
-                ErrorBanner(
-                    message = errorMsg,
-                    onDismiss = onDismissError,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
-                )
-            }
-        }
-
-        Box(
+            visible = uiState.lastExecutedJsonToast != null,
+            enter = fadeIn() + slideInVertically { -it },
+            exit = fadeOut() + slideOutVertically { -it },
             modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .align(Alignment.TopCenter)
+                .padding(top = 64.dp, start = 16.dp, end = 16.dp)
         ) {
-            if (uiState.messages.isEmpty()) {
-                WelcomeEmptyState(
-                    voicePhase = uiState.voicePhase,
-                    rmsLevel = uiState.rmsLevel,
-                    onSuggestionClick = onSendPrompt
-                )
-            } else {
-                ConversationList(
-                    messages = uiState.messages,
-                    onReplayMessage = onReplayMessage,
-                    onCopyMessage = { text ->
-                        clipboardManager.setText(AnnotatedString(text))
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(copiedLabel)
-                        }
-                    }
+            uiState.lastExecutedJsonToast?.let { jsonPayload ->
+                ActionExecutedToast(
+                    jsonPayload = jsonPayload,
+                    onDismiss = onDismissActionToast
                 )
             }
         }
+    }
 
-        VoiceCommandDock(
-            voicePhase = uiState.voicePhase,
-            rmsLevel = uiState.rmsLevel,
-            isTextComposerOpen = isTextComposerOpen,
-            typedPrompt = typedPrompt,
-            onTypedPromptChange = { typedPrompt = it },
-            onToggleComposer = { isTextComposerOpen = !isTextComposerOpen },
-            onSendTyped = {
-                val trimmed = typedPrompt.trim()
-                if (trimmed.isNotEmpty()) {
-                    onSendPrompt(trimmed)
-                    typedPrompt = ""
-                    keyboardController?.hide()
+    if (showLanguagePicker) {
+        GlobalLanguagePickerDialog(
+            selectedLanguage = uiState.selectedLanguage,
+            onSelect = { lang ->
+                onSelectLanguage(lang)
+                showLanguagePicker = false
+            },
+            onDismiss = { showLanguagePicker = false }
+        )
+    }
+
+    if (showMedicineDialog) {
+        MedicineReminderDialog(
+            existingReminders = uiState.reminders,
+            onAddReminder = onAddMedicineReminder,
+            onDeleteReminder = onDeleteReminder,
+            onDismiss = { showMedicineDialog = false }
+        )
+    }
+
+    if (showEmergencyContactDialog) {
+        EmergencyContactDialog(
+            current = uiState.emergencyContact,
+            onSave = onSaveEmergencyContact,
+            onDismiss = { showEmergencyContactDialog = false }
+        )
+    }
+
+    if (showStudyPhotoDialog) {
+        StudyPhotoActionDialog(
+            onCaptureCamera = { prompt ->
+                pendingPhotoPrompt = prompt
+                showStudyPhotoDialog = false
+                cameraPreviewLauncher.launch(null)
+            },
+            onPickGallery = { prompt ->
+                pendingPhotoPrompt = prompt
+                showStudyPhotoDialog = false
+                photoPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onDismiss = { showStudyPhotoDialog = false }
+        )
+    }
+
+    studyTopicSummaryMode?.let { isSummary ->
+        StudyTopicSummaryDialog(
+            isSummaryMode = isSummary,
+            onSubmit = onSendPrompt,
+            onDismiss = { studyTopicSummaryMode = null }
+        )
+    }
+
+    pendingContactDialogSpec?.let { spec ->
+        QuickTargetDialog(
+            spec = spec,
+            onDismiss = { pendingContactDialogSpec = null },
+            onConfirm = { target, message ->
+                pendingContactDialogSpec = null
+                onQuickAction(spec.action, target, message, "${spec.label}: $target")
+            }
+        )
+    }
+
+    uiState.pendingPermissionRequest?.let { req ->
+        AlertDialog(
+            onDismissRequest = onDismissPermissionRequest,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.Security,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            },
+            title = { Text("જરૂરી Android પરવાનગી", style = MaterialTheme.typography.titleMedium) },
+            text = { Text(req.explanationGujarati, style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = {
+                Button(
+                    onClick = { onGrantRuntimePermissions(req.permissions) },
+                    modifier = Modifier.testTag("grant_action_permissions_button")
+                ) {
+                    Text("પરવાનગી આપો")
                 }
             },
-            onMicClick = onMicClick
+            dismissButton = {
+                TextButton(onClick = onDismissPermissionRequest) {
+                    Text(stringResource(id = R.string.action_cancel))
+                }
+            }
         )
     }
 
@@ -274,466 +535,25 @@ fun AssistantScreen(
     }
 }
 
-@Composable
-private fun AssistantTopBar(
-    isVoiceOutputEnabled: Boolean,
-    hasMessages: Boolean,
-    onToggleVoiceOutput: () -> Unit,
-    onClearConversation: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(id = R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+private suspend fun decodeBitmapFromUri(context: Context, uri: Uri): Bitmap? = withContext(Dispatchers.IO) {
+    runCatching {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val source = ImageDecoder.createSource(context.contentResolver, uri)
+            ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                decoder.isMutableRequired = false
             }
-            Text(
-                text = stringResource(id = R.string.brand_subtitle),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 28.dp)
-            )
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(
-                onClick = onToggleVoiceOutput,
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("voice_toggle_button")
-            ) {
-                Icon(
-                    imageVector = if (isVoiceOutputEnabled) {
-                        Icons.AutoMirrored.Rounded.VolumeUp
-                    } else {
-                        Icons.AutoMirrored.Rounded.VolumeOff
-                    },
-                    contentDescription = stringResource(id = R.string.cd_voice_toggle),
-                    tint = if (isVoiceOutputEnabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-
-            if (hasMessages) {
-                IconButton(
-                    onClick = onClearConversation,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("clear_chat_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.DeleteOutline,
-                        contentDescription = stringResource(id = R.string.cd_clear_chat),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+        } else {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream)
             }
         }
-    }
-}
-
-@Composable
-private fun SecurityChipsRow(
-    isVoiceEnrolled: Boolean,
-    isVoiceGuardEnabled: Boolean,
-    isDeviceAdminActive: Boolean,
-    onClickSecurity: () -> Unit,
-    onClickSystemLock: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 2.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-    ) {
-        Surface(
-            onClick = onClickSecurity,
-            shape = RoundedCornerShape(50),
-            color = if (isVoiceGuardEnabled) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-            },
-            border = BorderStroke(
-                1.dp,
-                if (isVoiceGuardEnabled) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                }
-            ),
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("guard_status_pill")
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = if (isVoiceGuardEnabled) Icons.Rounded.VerifiedUser else Icons.Rounded.Shield,
-                    contentDescription = null,
-                    tint = if (isVoiceGuardEnabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.size(15.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = when {
-                        isVoiceGuardEnabled -> stringResource(id = R.string.guard_active_badge)
-                        isVoiceEnrolled -> stringResource(id = R.string.guard_paused_badge)
-                        else -> stringResource(id = R.string.guard_unenrolled_badge)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isVoiceGuardEnabled) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-        }
-
-        Surface(
-            onClick = onClickSystemLock,
-            shape = RoundedCornerShape(50),
-            color = if (isDeviceAdminActive) {
-                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
-            },
-            border = BorderStroke(
-                1.dp,
-                if (isDeviceAdminActive) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-                } else {
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-                }
-            ),
-            modifier = Modifier
-                .minimumInteractiveComponentSize()
-                .testTag("system_lock_status_pill")
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Lock,
-                    contentDescription = null,
-                    tint = if (isDeviceAdminActive) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.size(15.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = if (isDeviceAdminActive) {
-                        stringResource(id = R.string.system_lock_ready)
-                    } else {
-                        stringResource(id = R.string.system_lock_needed)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isDeviceAdminActive) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun StatusStrip(
-    voicePhase: VoicePhase,
-    partialTranscript: String
-) {
-    val statusText = when (voicePhase) {
-        VoicePhase.READY -> stringResource(id = R.string.status_ready)
-        VoicePhase.LISTENING -> stringResource(id = R.string.status_listening)
-        VoicePhase.THINKING -> stringResource(id = R.string.status_verifying)
-        VoicePhase.SPEAKING -> stringResource(id = R.string.status_speaking)
-    }
-
-    val indicatorColor by animateColorAsState(
-        targetValue = when (voicePhase) {
-            VoicePhase.READY -> MaterialTheme.colorScheme.secondary
-            VoicePhase.LISTENING -> MaterialTheme.colorScheme.primary
-            VoicePhase.THINKING -> MaterialTheme.colorScheme.tertiary
-            VoicePhase.SPEAKING -> MaterialTheme.colorScheme.primary
-        },
-        label = "status_dot_color"
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-            shape = RoundedCornerShape(50),
-            border = BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-            )
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 7.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (voicePhase == VoicePhase.THINKING) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(14.dp),
-                        strokeWidth = 2.dp,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(indicatorColor)
-                    )
-                }
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.testTag("status_label")
-                )
-            }
-        }
-
-        AnimatedVisibility(visible = partialTranscript.isNotBlank()) {
-            Text(
-                text = "“$partialTranscript”",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .padding(top = 8.dp, start = 16.dp, end = 16.dp)
-                    .testTag("partial_transcript_text")
-            )
-        }
-    }
-}
-
-@Composable
-private fun PermissionBanner(
-    onGrantPermission: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("permission_banner"),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.75f)
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = stringResource(id = R.string.status_permission_needed),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp)
-            )
-            FilledTonalButton(
-                onClick = onGrantPermission,
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("grant_permission_button")
-            ) {
-                Text(
-                    text = stringResource(id = R.string.action_grant_permission),
-                    style = MaterialTheme.typography.labelLarge
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ErrorBanner(
-    message: String,
-    onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("error_banner"),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f)),
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-                modifier = Modifier.weight(1f)
-            )
-            IconButton(
-                onClick = onDismiss,
-                modifier = Modifier
-                    .minimumInteractiveComponentSize()
-                    .testTag("dismiss_error_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Close,
-                    contentDescription = stringResource(id = R.string.action_stop_listening),
-                    tint = MaterialTheme.colorScheme.onErrorContainer
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun WelcomeEmptyState(
-    voicePhase: VoicePhase,
-    rmsLevel: Float,
-    onSuggestionClick: (String) -> Unit
-) {
-    val suggestions = listOf(
-        stringResource(id = R.string.prompt_chip_lock),
-        stringResource(id = R.string.prompt_chip_torch),
-        stringResource(id = R.string.prompt_chip_wifi),
-        stringResource(id = R.string.prompt_chip_battery)
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        VoiceOrb(
-            voicePhase = voicePhase,
-            rmsLevel = rmsLevel,
-            size = 148.dp
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = stringResource(id = R.string.empty_title),
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.onBackground,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(6.dp))
-
-        Text(
-            text = stringResource(id = R.string.empty_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 8.dp)
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            suggestions.forEachIndexed { index, prompt ->
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .minimumInteractiveComponentSize()
-                        .clip(MaterialTheme.shapes.medium)
-                        .clickable { onSuggestionClick(prompt) }
-                        .testTag("suggestion_chip_$index")
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (index == 0) Icons.Rounded.Lock else Icons.Rounded.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = prompt,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-        }
-    }
+    }.getOrNull()
 }
 
 @Composable
 private fun ConversationList(
     messages: List<ChatMessage>,
+    userLabel: String,
     onReplayMessage: (String) -> Unit,
     onCopyMessage: (String) -> Unit
 ) {
@@ -748,12 +568,13 @@ private fun ConversationList(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(messages, key = { it.id }) { message ->
-            MessageCard(
+            GlassMessageCard(
                 message = message,
+                userLabel = userLabel,
                 onReplay = { onReplayMessage(message.text) },
                 onCopy = { onCopyMessage(message.text) }
             )
@@ -762,8 +583,9 @@ private fun ConversationList(
 }
 
 @Composable
-private fun MessageCard(
+private fun GlassMessageCard(
     message: ChatMessage,
+    userLabel: String,
     onReplay: () -> Unit,
     onCopy: () -> Unit
 ) {
@@ -776,14 +598,10 @@ private fun MessageCard(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
         ) {
             Text(
-                text = if (message.isUser) {
-                    stringResource(id = R.string.label_you)
-                } else {
-                    stringResource(id = R.string.label_assistant)
-                },
+                text = if (message.isUser) userLabel else "VANI",
                 style = MaterialTheme.typography.labelMedium,
                 color = if (message.isUser) {
                     MaterialTheme.colorScheme.tertiary
@@ -796,13 +614,16 @@ private fun MessageCard(
                     color = if (message.isBlocked) {
                         MaterialTheme.colorScheme.errorContainer
                     } else {
-                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
                     },
                     shape = RoundedCornerShape(50)
                 ) {
                     Text(
                         text = badge,
-                        style = MaterialTheme.typography.labelMedium,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 10.sp
+                        ),
                         color = if (message.isBlocked) {
                             MaterialTheme.colorScheme.onErrorContainer
                         } else {
@@ -816,7 +637,7 @@ private fun MessageCard(
 
         if (message.isUser) {
             Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
                 shape = RoundedCornerShape(
                     topStart = 20.dp,
                     topEnd = 4.dp,
@@ -825,7 +646,7 @@ private fun MessageCard(
                 ),
                 border = BorderStroke(
                     width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                    color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
                 ),
                 modifier = Modifier.widthIn(max = 460.dp)
             ) {
@@ -833,18 +654,16 @@ private fun MessageCard(
                     text = message.text,
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)
                 )
             }
         } else {
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = if (message.isBlocked) {
-                        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
-                    } else {
-                        MaterialTheme.colorScheme.surface
-                    }
-                ),
+            Surface(
+                color = if (message.isBlocked) {
+                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+                } else {
+                    MaterialTheme.colorScheme.surface.copy(alpha = 0.78f)
+                },
                 shape = RoundedCornerShape(
                     topStart = 4.dp,
                     topEnd = 20.dp,
@@ -853,15 +672,23 @@ private fun MessageCard(
                 ),
                 border = BorderStroke(
                     width = 1.dp,
-                    color = if (message.isBlocked) {
-                        MaterialTheme.colorScheme.error.copy(alpha = 0.55f)
-                    } else {
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-                    }
+                    brush = Brush.linearGradient(
+                        colors = if (message.isBlocked) {
+                            listOf(
+                                MaterialTheme.colorScheme.error,
+                                MaterialTheme.colorScheme.error.copy(alpha = 0.4f)
+                            )
+                        } else {
+                            listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.55f),
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f)
+                            )
+                        }
+                    )
                 ),
                 modifier = Modifier.widthIn(max = 520.dp)
             ) {
-                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp)) {
                     Text(
                         text = message.text,
                         style = MaterialTheme.typography.bodyLarge,
@@ -869,7 +696,7 @@ private fun MessageCard(
                     )
 
                     if (!message.isStreaming && message.text.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
@@ -919,7 +746,7 @@ private fun VoiceCommandDock(
 ) {
     val micScale by animateFloatAsState(
         targetValue = when (voicePhase) {
-            VoicePhase.LISTENING -> 1.06f + (rmsLevel * 0.14f)
+            VoicePhase.LISTENING -> 1.07f + (rmsLevel * 0.14f)
             VoicePhase.SPEAKING -> 1.04f
             else -> 1.0f
         },
@@ -929,29 +756,35 @@ private fun VoiceCommandDock(
 
     val buttonContainerColor by animateColorAsState(
         targetValue = when (voicePhase) {
-            VoicePhase.LISTENING -> MaterialTheme.colorScheme.primary
+            VoicePhase.LISTENING -> MaterialTheme.colorScheme.tertiary
             VoicePhase.SPEAKING -> MaterialTheme.colorScheme.error
-            else -> MaterialTheme.colorScheme.secondary
+            else -> MaterialTheme.colorScheme.primaryContainer
         },
         label = "mic_bg_color"
     )
 
     val buttonContentColor by animateColorAsState(
         targetValue = when (voicePhase) {
-            VoicePhase.LISTENING -> MaterialTheme.colorScheme.onPrimary
+            VoicePhase.LISTENING -> Color.White
             VoicePhase.SPEAKING -> MaterialTheme.colorScheme.onError
-            else -> MaterialTheme.colorScheme.onSecondary
+            else -> MaterialTheme.colorScheme.primary
         },
         label = "mic_fg_color"
     )
 
     Surface(
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
         tonalElevation = 6.dp,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         border = BorderStroke(
             width = 1.dp,
-            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)
+            brush = Brush.horizontalGradient(
+                colors = listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                    MaterialTheme.colorScheme.secondary.copy(alpha = 0.35f),
+                    MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
+                )
+            )
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -960,7 +793,7 @@ private fun VoiceCommandDock(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AnimatedVisibility(
@@ -971,7 +804,7 @@ private fun VoiceCommandDock(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(bottom = 12.dp),
+                        .padding(bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     OutlinedTextField(
@@ -1063,13 +896,18 @@ private fun VoiceCommandDock(
                     shape = CircleShape,
                     color = buttonContainerColor,
                     contentColor = buttonContentColor,
-                    shadowElevation = 8.dp,
+                    shadowElevation = 12.dp,
                     modifier = Modifier
-                        .size(80.dp)
+                        .size(78.dp)
                         .scale(micScale)
                         .border(
                             width = 2.dp,
-                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    MaterialTheme.colorScheme.primary,
+                                    MaterialTheme.colorScheme.tertiary
+                                )
+                            ),
                             shape = CircleShape
                         )
                         .testTag("mic_button")

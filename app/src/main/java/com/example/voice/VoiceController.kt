@@ -16,13 +16,50 @@ import java.util.UUID
 
 private const val TAG = "VoiceController"
 
+enum class AssistantLanguage(
+    val code: String,
+    val flag: String,
+    val shortLabel: String,
+    val fullLabel: String,
+    val ttsLanguage: String,
+    val ttsRegion: String,
+    val userLabel: String
+) {
+    GUJARATI("gu-IN", "🇮🇳", "ગુજરાતી", "ગુજરાતી (gu-IN)", "gu", "IN", "તમે કહ્યું…"),
+    HINDI("hi-IN", "🇮🇳", "हिन्दी", "हिन्दी (hi-IN)", "hi", "IN", "आपने कहा…"),
+    ENGLISH_IN("en-IN", "🇮🇳", "English (IN)", "English (en-IN)", "en", "IN", "You said…"),
+    ENGLISH_US("en-US", "🇺🇸", "English (US)", "English (en-US)", "en", "US", "You said…"),
+    MARATHI("mr-IN", "🇮🇳", "मराठी", "मराठी (mr-IN)", "mr", "IN", "तुम्ही म्हणालात…"),
+    TAMIL("ta-IN", "🇮🇳", "தமிழ்", "தமிழ் (ta-IN)", "ta", "IN", "நீங்கள் சொன்னது…"),
+    TELUGU("te-IN", "🇮🇳", "తెలుగు", "తెలుగు (te-IN)", "te", "IN", "మీరు చెప్పింది…"),
+    BENGALI("bn-IN", "🇮🇳", "বাংলা", "বাংলা (bn-IN)", "bn", "IN", "আপনি বলেছেন…"),
+    SPANISH("es-ES", "🇪🇸", "Español", "Español (es-ES)", "es", "ES", "Dijiste…"),
+    FRENCH("fr-FR", "🇫🇷", "Français", "Français (fr-FR)", "fr", "FR", "Vous avez dit…"),
+    GERMAN("de-DE", "🇩🇪", "Deutsch", "Deutsch (de-DE)", "de", "DE", "Sie sagten…"),
+    ARABIC("ar-SA", "🇸🇦", "العربية", "العربية (ar-SA)", "ar", "SA", "قلت…"),
+    JAPANESE("ja-JP", "🇯🇵", "日本語", "日本語 (ja-JP)", "ja", "JP", "あなたの発言…"),
+    KOREAN("ko-KR", "🇰🇷", "한국어", "한국어 (ko-KR)", "ko", "KR", "말씀하신 내용…"),
+    PORTUGUESE("pt-BR", "🇧🇷", "Português", "Português (pt-BR)", "pt", "BR", "Você disse…"),
+    ITALIAN("it-IT", "🇮🇹", "Italiano", "Italiano (it-IT)", "it", "IT", "Hai detto…");
+
+    fun toLocale(): Locale = Locale.Builder()
+        .setLanguage(ttsLanguage)
+        .setRegion(ttsRegion)
+        .build()
+
+    companion object {
+        fun fromCode(code: String?): AssistantLanguage =
+            entries.firstOrNull { it.code.equals(code, ignoreCase = true) } ?: GUJARATI
+    }
+}
+
 interface VoiceCallbacks {
     fun onListeningStarted()
     fun onPartialTranscript(text: String)
     fun onFinalTranscript(text: String)
     fun onRmsChanged(normalizedLevel: Float)
     fun onSpeechError(message: String)
-    fun onTtsReady(isGujaratiSupported: Boolean)
+    fun onTtsReady(isLanguageSupported: Boolean)
     fun onSpeakingStateChanged(isSpeaking: Boolean)
 }
 
@@ -34,6 +71,8 @@ class VoiceController(
     private var speechRecognizer: SpeechRecognizer? = null
     private var tts: TextToSpeech? = null
     private var isTtsInitialized = false
+    private var currentLanguage: AssistantLanguage = AssistantLanguage.GUJARATI
+    private var currentSpeechRate: Float = 1.0f
 
     val isSpeechRecognitionAvailable: Boolean
         get() = SpeechRecognizer.isRecognitionAvailable(context)
@@ -42,22 +81,41 @@ class VoiceController(
         initTextToSpeech()
     }
 
+    fun setLanguage(language: AssistantLanguage) {
+        currentLanguage = language
+        if (isTtsInitialized) {
+            mainHandler.post {
+                val langResult = tts?.setLanguage(language.toLocale())
+                    ?: TextToSpeech.LANG_NOT_SUPPORTED
+                val supported = langResult != TextToSpeech.LANG_MISSING_DATA &&
+                    langResult != TextToSpeech.LANG_NOT_SUPPORTED
+                callbacks.onTtsReady(supported)
+            }
+        }
+    }
+
+    fun setSpeechRate(rate: Float) {
+        currentSpeechRate = rate.coerceIn(0.6f, 1.5f)
+        if (isTtsInitialized) {
+            mainHandler.post {
+                tts?.setSpeechRate(currentSpeechRate)
+            }
+        }
+    }
+
     private fun initTextToSpeech() {
         tts = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val gujaratiLocale = Locale.Builder()
-                    .setLanguage("gu")
-                    .setRegion("IN")
-                    .build()
-                val langResult = tts?.setLanguage(gujaratiLocale) ?: TextToSpeech.LANG_NOT_SUPPORTED
+                val langResult = tts?.setLanguage(currentLanguage.toLocale())
+                    ?: TextToSpeech.LANG_NOT_SUPPORTED
                 val supported = langResult != TextToSpeech.LANG_MISSING_DATA &&
                     langResult != TextToSpeech.LANG_NOT_SUPPORTED
 
                 if (!supported) {
-                    Log.w(TAG, "Gujarati TTS voice not fully supported on device (code=$langResult).")
+                    Log.w(TAG, "TTS voice for ${currentLanguage.code} not fully supported (code=$langResult).")
                 }
 
-                tts?.setSpeechRate(1.0f)
+                tts?.setSpeechRate(currentSpeechRate)
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {
                         mainHandler.post { callbacks.onSpeakingStateChanged(true) }
@@ -102,8 +160,8 @@ class VoiceController(
                     RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                     RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
                 )
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, "gu-IN")
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "gu-IN")
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, currentLanguage.code)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, currentLanguage.code)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             }
@@ -135,6 +193,7 @@ class VoiceController(
                 .replace("#", "")
                 .replace("`", "")
                 .trim()
+            tts?.setSpeechRate(currentSpeechRate)
             val utteranceId = UUID.randomUUID().toString()
             tts?.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
         }
@@ -162,7 +221,6 @@ class VoiceController(
                 override fun onBeginningOfSpeech() {}
 
                 override fun onRmsChanged(rmsdB: Float) {
-                    // Normalize typical SpeechRecognizer RMS (-2 dB .. 10 dB) into 0f .. 1f
                     val normalized = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
                     callbacks.onRmsChanged(normalized)
                 }
@@ -206,8 +264,6 @@ class VoiceController(
                         SpeechRecognizer.ERROR_NO_MATCH,
                         SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
                             "કંઈ સંભળાયું નહીં. ફરીથી પ્રયત્ન કરો…"
-                        SpeechRecognizer.ERROR_RECOGNIZER_BUSY ->
-                            "સ્પીચ રેકગ્નિશન વ્યસ્ત છે. થોડી વાર પછી પ્રયત્ન કરો."
                         else -> "ફરીથી પ્રયત્ન કરો…"
                     }
                     callbacks.onSpeechError(message)

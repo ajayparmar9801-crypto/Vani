@@ -2,23 +2,23 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Deep midnight obsidian & bioluminescent cyan-teal palette
-val ObsidianBg = Color(0xFF090D12)
-val ObsidianSurface = Color(0xFF101720)
-val ObsidianSurfaceVariant = Color(0xFF172230)
-val ObsidianOutline = Color(0xFF263849)
+// Sci-Fi Dark Space HUD Palette (#050811)
+val DeepSpaceBg = Color(0xFF050811)
+val GlassSurface = Color(0xFF0B1221)
+val GlassSurfaceElevated = Color(0xFF111C33)
+val HudOutline = Color(0xFF1D3557)
 
-val CyanElectric = Color(0xFF22E6E6)
-val CyanOnPrimary = Color(0xFF002022)
-val TealDeep = Color(0xFF008080)
-val TealContainer = Color(0xFF0A3A40)
-val MintGlow = Color(0xFF9DF7F0)
-val MintMuted = Color(0xFF88B4BA)
+val CyanPlasma = Color(0xFF00F0FF)
+val CyanOnPrimary = Color(0xFF001C24)
+val ElectricBlue = Color(0xFF2979FF)
+val DeepBlueContainer = Color(0xFF0D2347)
+val NeonViolet = Color(0xFF8B5CF6)
+val BridgeEmerald = Color(0xFF10B981)
 
-val TextPrimary = Color(0xFFF0F7FA)
-val TextSecondary = Color(0xFF9EB5C4)
-val ErrorCoral = Color(0xFFFF6B7A)
-val ErrorContainerDark = Color(0xFF4A1822)
+val TextPrimary = Color(0xFFEAF6FF)
+val TextSecondary = Color(0xFF8CA8C8)
+val ErrorCoral = Color(0xFFFF4D6D)
+val ErrorContainerDark = Color(0xFF3E101C)
 
 // Light fallback palette
 val LightBg = Color(0xFFF3FAFA)

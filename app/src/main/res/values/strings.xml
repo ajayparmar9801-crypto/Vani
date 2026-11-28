@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">Vaani AI</string>
+    <string name="app_name">Vani</string>
     <string name="brand_subtitle">ગુજરાતી વૉઇસ અને સિસ્ટમ સહાયક</string>
-    <string name="device_admin_label">Vaani AI સિસ્ટમ લોક</string>
+    <string name="device_admin_label">Vani સિસ્ટમ લોક</string>
     <string name="device_admin_description">માલિકના અવાજની ચકાસણી પછી ફોનની સ્ક્રીન સુરક્ષિત રીતે લોક કરવા માટે.</string>
     <string name="device_admin_explanation">તમે "ફોન લોક કરો" કહો ત્યારે તમારા અવાજની ચકાસણી કરીને Android સિસ્ટમ સ્ક્રીન લોક કરવા માટે પરવાનગી જરૂરી છે.</string>
 
@@ -23,7 +23,7 @@
 
     <string name="hint_type_gujarati">ગુજરાતીમાં કમાન્ડ અથવા પ્રશ્ન લખો…</string>
     <string name="label_you">તમે</string>
-    <string name="label_assistant">વાણી AI</string>
+    <string name="label_assistant">વાણી</string>
     <string name="empty_title">નમસ્તે! હું વાણી છું</string>
     <string name="empty_subtitle">માલિકનો અવાજ નોંધીને ફોન ઓપરેટ કરો, સેટિંગ્સ ખોલો અથવા સિસ્ટમ લોક કરો.</string>
 
@@ -86,7 +86,7 @@
     <string name="error_generic_prefix">ભૂલ આવી: %1$s</string>
     <string name="copied_feedback">જવાબ કૉપિ થયો</string>
 
-    <string name="cd_assistant_orb">વાણી AI સહાયક વિઝ્યુઅલ ઓર્બ</string>
+    <string name="cd_assistant_orb">વાણી સહાયક વિઝ્યુઅલ ઓર્બ</string>
     <string name="cd_mic_button">માઇક્રોફોન વડે ગુજરાતીમાં બોલો</string>
     <string name="cd_voice_toggle">અવાજ ચાલુ કે બંધ કરો</string>
     <string name="cd_clear_chat">વાતચીત સાફ કરો</string>

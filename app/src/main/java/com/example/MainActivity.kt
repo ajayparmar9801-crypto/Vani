@@ -1,7 +1,12 @@
 package com.example
 
 import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -58,6 +63,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ai.configureAppCheck
+import com.example.system.VaniMode
 import com.example.ui.screens.AssistantScreen
 import com.example.ui.screens.SecurityCenterScreen
 import com.example.ui.theme.VaaniTheme
@@ -97,6 +103,13 @@ class MainActivity : ComponentActivity() {
                 pendingActionAfterMicPermission = null
             }
 
+            val runtimePermissionsLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestMultiplePermissions()
+            ) { resultMap ->
+                val grantedAny = resultMap.values.any { it }
+                viewModel.onRuntimePermissionsResolved(grantedAny)
+            }
+
             val deviceAdminLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.StartActivityForResult()
             ) {
@@ -125,6 +138,22 @@ class MainActivity : ComponentActivity() {
                 viewModel.updateMicPermission(initiallyGranted)
             }
 
+            DisposableEffect(context) {
+                val batteryReceiver = object : BroadcastReceiver() {
+                    override fun onReceive(ctx: Context?, intent: Intent?) {
+                        val level = intent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+                        val scale = intent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
+                        if (level >= 0 && scale > 0) {
+                            viewModel.updateBatteryPercent((level * 100) / scale)
+                        }
+                    }
+                }
+                context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                onDispose {
+                    runCatching { context.unregisterReceiver(batteryReceiver) }
+                }
+            }
+
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
@@ -141,9 +170,10 @@ class MainActivity : ComponentActivity() {
                 currentTab = AppTab.ASSISTANT
             }
 
-            VaaniTheme {
+            VaaniTheme(elderMode = uiState.selectedMode == VaniMode.ELDER) {
                 val primaryColor = MaterialTheme.colorScheme.primary
                 val secondaryColor = MaterialTheme.colorScheme.secondary
+                val tertiaryColor = MaterialTheme.colorScheme.tertiary
                 val backgroundColor = MaterialTheme.colorScheme.background
 
                 BoxWithConstraints(
@@ -154,11 +184,12 @@ class MainActivity : ComponentActivity() {
                             drawCircle(
                                 brush = Brush.radialGradient(
                                     colors = listOf(
-                                        secondaryColor.copy(alpha = 0.20f),
-                                        primaryColor.copy(alpha = 0.05f),
+                                        secondaryColor.copy(alpha = 0.18f),
+                                        primaryColor.copy(alpha = 0.08f),
+                                        tertiaryColor.copy(alpha = 0.04f),
                                         backgroundColor.copy(alpha = 0f)
                                     ),
-                                    center = Offset(size.width * 0.5f, size.height * 0.14f),
+                                    center = Offset(size.width * 0.5f, size.height * 0.28f),
                                     radius = size.maxDimension * 0.55f
                                 )
                             )
@@ -292,15 +323,34 @@ class MainActivity : ComponentActivity() {
                                                 ensureMicPermissionThen {}
                                             },
                                             onSendPrompt = viewModel::sendPrompt,
+                                            onQuickAction = viewModel::triggerQuickAction,
+                                            onSelectMode = viewModel::selectMode,
+                                            onSelectLanguage = viewModel::selectLanguage,
+                                            onAnalyzeStudyImage = viewModel::analyzeStudyImage,
+                                            onAddMedicineReminder = viewModel::addMedicineReminder,
+                                            onDeleteReminder = viewModel::deleteReminder,
+                                            onDismissTriggeredReminder = viewModel::dismissTriggeredReminder,
+                                            onSaveEmergencyContact = viewModel::saveEmergencyContact,
+                                            onSendSosWhatsApp = viewModel::sendSosViaWhatsApp,
+                                            onSendSosSms = viewModel::sendSosViaSms,
+                                            onCallEmergencyContact = viewModel::callEmergencyContact,
+                                            onDismissEmergencySos = viewModel::dismissEmergencySos,
+                                            onToggleFocusPause = viewModel::togglePauseFocusMode,
+                                            onStopFocusMode = viewModel::stopFocusMode,
                                             onToggleVoiceOutput = viewModel::toggleVoiceOutput,
                                             onReplayMessage = viewModel::replayMessage,
                                             onClearConversation = viewModel::clearConversation,
                                             onDismissError = viewModel::dismissError,
+                                            onDismissActionToast = viewModel::dismissActionToast,
                                             onNavigateToSecurity = { currentTab = AppTab.SECURITY },
                                             onEnableDeviceAdmin = {
                                                 deviceAdminLauncher.launch(viewModel.buildDeviceAdminIntent())
                                             },
                                             onDismissDeviceAdminPrompt = viewModel::dismissDeviceAdminPrompt,
+                                            onGrantRuntimePermissions = { perms ->
+                                                runtimePermissionsLauncher.launch(perms.toTypedArray())
+                                            },
+                                            onDismissPermissionRequest = viewModel::dismissPermissionRequest,
                                             onSubmitPinForPendingAction = viewModel::submitPinForPendingAction,
                                             onDismissPinChallenge = viewModel::dismissPinChallenge
                                         )

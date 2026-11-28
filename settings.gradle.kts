@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Vaani AI"
+rootProject.name = "Vani"
 
 include(":app")
