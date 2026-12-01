@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import com.example.system.DeviceActionType
 import com.example.system.EmergencyContact
 import com.example.system.MedicineReminder
+import com.example.system.VaniInputValidators
 import com.example.system.VaniMode
 import com.example.ui.i18n.AppStrings
 import com.example.ui.i18n.LocalAppStrings
@@ -197,7 +198,10 @@ fun EmergencySosAlertCard(
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                IconButton(
+                    onClick = onDismiss,
+                    modifier = Modifier.minimumInteractiveComponentSize()
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = strings.actionClose,
@@ -223,7 +227,10 @@ fun EmergencySosAlertCard(
             ) {
                 Button(
                     onClick = onWhatsAppSos,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF15803D),
+                        contentColor = Color.White
+                    )
                 ) {
                     Text(strings.sosWhatsAppBtn)
                 }
@@ -415,10 +422,12 @@ fun MedicineReminderDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = medicineName,
-                    onValueChange = { medicineName = it },
+                    onValueChange = { if (it.length <= 60) medicineName = it },
                     label = { Text(strings.medicineNameHint) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("medicine_name_input")
                 )
                 Text(strings.medicineDelayQuestion, style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -443,7 +452,10 @@ fun MedicineReminderDialog(
                                 style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(onClick = { onDeleteReminder(r.id) }) {
+                            IconButton(
+                                onClick = { onDeleteReminder(r.id) },
+                                modifier = Modifier.minimumInteractiveComponentSize()
+                            ) {
                                 Icon(Icons.Rounded.Close, contentDescription = strings.actionClose)
                             }
                         }
@@ -476,6 +488,7 @@ fun EmergencyContactDialog(
     val strings = LocalAppStrings.current
     var name by remember { mutableStateOf(current.name) }
     var phone by remember { mutableStateOf(current.phone) }
+    var phoneError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -484,28 +497,41 @@ fun EmergencyContactDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { if (it.length <= 60) name = it },
                     label = { Text(strings.sosMemberNameHint) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = phone,
-                    onValueChange = { phone = it },
+                    onValueChange = { input ->
+                        if (input.length <= 24) {
+                            phone = input
+                            phoneError = null
+                        }
+                    },
                     label = { Text(strings.sosPhoneHint) },
+                    isError = phoneError != null,
+                    supportingText = phoneError?.let { err -> { Text(err) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("sos_phone_input")
                 )
             }
         },
         confirmButton = {
             Button(
                 onClick = {
-                    onSave(name, phone)
-                    onDismiss()
+                    if (VaniInputValidators.isValidPhone(phone)) {
+                        onSave(name.trim(), phone.trim())
+                        onDismiss()
+                    } else {
+                        phoneError = strings.validationPhoneInvalid
+                    }
                 },
-                enabled = phone.isNotBlank()
+                modifier = Modifier.testTag("sos_save_button")
             ) {
                 Text(strings.actionSave)
             }
@@ -576,6 +602,7 @@ fun StudyTopicSummaryDialog(
 ) {
     val strings = LocalAppStrings.current
     var inputText by remember { mutableStateOf("") }
+    var inputError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -585,26 +612,38 @@ fun StudyTopicSummaryDialog(
         text = {
             OutlinedTextField(
                 value = inputText,
-                onValueChange = { inputText = it },
+                onValueChange = {
+                    inputText = it
+                    inputError = null
+                },
                 label = {
                     Text(if (isSummaryMode) strings.summaryHint else strings.topicHint)
                 },
+                isError = inputError != null,
+                supportingText = inputError?.let { err -> { Text(err) } },
                 maxLines = 5,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("study_topic_input")
             )
         },
         confirmButton = {
             Button(
                 onClick = {
-                    val prompt = if (isSummaryMode) {
-                        "Summarize these study notes into clear bullet points:\n$inputText"
+                    val trimmed = inputText.trim()
+                    if (!VaniInputValidators.isValidTopicOrTarget(trimmed)) {
+                        inputError = strings.validationTopicRequired
                     } else {
-                        "Explain the topic '$inputText' clearly with simple examples."
+                        val prompt = if (isSummaryMode) {
+                            "Summarize these study notes into clear bullet points:\n$trimmed"
+                        } else {
+                            "Explain the topic '$trimmed' clearly with simple examples."
+                        }
+                        onSubmit(prompt)
+                        onDismiss()
                     }
-                    onSubmit(prompt)
-                    onDismiss()
                 },
-                enabled = inputText.isNotBlank()
+                modifier = Modifier.testTag("study_topic_submit_button")
             ) {
                 Text(strings.explainBtn)
             }
@@ -624,6 +663,7 @@ fun QuickTargetDialog(
     val strings = LocalAppStrings.current
     var target by remember { mutableStateOf("") }
     var message by remember { mutableStateOf("") }
+    var targetError by remember { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -639,8 +679,15 @@ fun QuickTargetDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = target,
-                    onValueChange = { target = it },
+                    onValueChange = {
+                        if (it.length <= 80) {
+                            target = it
+                            targetError = null
+                        }
+                    },
                     label = { Text(strings.contactTargetHint) },
+                    isError = targetError != null,
+                    supportingText = targetError?.let { err -> { Text(err) } },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -649,7 +696,7 @@ fun QuickTargetDialog(
                 if (spec.action == DeviceActionType.WHATSAPP_MESSAGE) {
                     OutlinedTextField(
                         value = message,
-                        onValueChange = { message = it },
+                        onValueChange = { if (it.length <= 500) message = it },
                         label = { Text(strings.whatsappMsgHint) },
                         maxLines = 3,
                         modifier = Modifier
@@ -661,8 +708,14 @@ fun QuickTargetDialog(
         },
         confirmButton = {
             Button(
-                onClick = { onConfirm(target.trim(), message.trim()) },
-                enabled = target.isNotBlank(),
+                onClick = {
+                    val trimmedTarget = target.trim()
+                    if (!VaniInputValidators.isValidTopicOrTarget(trimmedTarget)) {
+                        targetError = strings.validationTargetRequired
+                    } else {
+                        onConfirm(trimmedTarget, message.trim())
+                    }
+                },
                 modifier = Modifier.testTag("quick_action_confirm_button")
             ) {
                 Text(strings.actionRun)

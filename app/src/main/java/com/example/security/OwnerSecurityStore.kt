@@ -123,7 +123,7 @@ class OwnerSecurityStore(context: Context) {
         prefs.contains(KEY_PIN_HASH) && prefs.contains(KEY_PIN_SALT)
 
     fun saveOwnerPin(pin: String): Boolean {
-        if (!pin.matches(Regex("^\\d{4,6}$"))) return false
+        if (!com.example.system.VaniInputValidators.isValidOwnerPin(pin)) return false
         val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
         val hash = pbkdf2(pin, salt)
         prefs.edit()

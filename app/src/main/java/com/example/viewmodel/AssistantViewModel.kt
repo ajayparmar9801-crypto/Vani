@@ -22,6 +22,7 @@ import com.example.system.DeviceController
 import com.example.system.EmergencyContact
 import com.example.system.MedicineReminder
 import com.example.system.StructuredCommand
+import com.example.system.StructuredCommandParser
 import com.example.system.VaniCareStore
 import com.example.system.VaniMode
 import com.example.ui.i18n.stringsForLanguage
@@ -873,23 +874,10 @@ class AssistantViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun parseStructuredCommand(rawJson: String?, fallbackTranscript: String): StructuredCommand {
-        val jsonText = rawJson ?: throw IllegalStateException("Empty model response")
-        val obj = JSONObject(jsonText)
-        val transcript = obj.optString("transcript").ifBlank { fallbackTranscript }
-        val action = DeviceActionType.fromWireName(obj.optString("action"))
-        val target = obj.optString("target").trim()
-        val targetEnglish = obj.optString("targetEnglish").trim()
-        val message = obj.optString("message").trim()
-        val reply = obj.optString("reply").ifBlank {
-            appContext.getString(R.string.error_empty_response)
-        }
-        return StructuredCommand(
-            transcript = transcript,
-            action = action,
-            target = target,
-            targetEnglish = targetEnglish,
-            message = message,
-            reply = reply
+        return StructuredCommandParser.parse(
+            rawJson = rawJson,
+            fallbackTranscript = fallbackTranscript,
+            fallbackReply = appContext.getString(R.string.error_empty_response)
         )
     }
 

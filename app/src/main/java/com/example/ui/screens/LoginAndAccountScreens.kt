@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.DeleteForever
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Login
 import androidx.compose.material.icons.rounded.PauseCircle
@@ -68,6 +69,7 @@ import com.example.voice.AssistantLanguage
 
 private enum class PolicyModalType {
     PRIVACY,
+    TERMS,
     DATA_SAVE
 }
 
@@ -202,6 +204,18 @@ fun LoginScreen(
                     readLabel = strings.readFullPolicyBtn,
                     onReadClick = { activePolicyModal = PolicyModalType.PRIVACY },
                     testTag = "login_read_privacy_button"
+                )
+            }
+
+            // Terms & Conditions Card
+            item {
+                PolicyInfoCard(
+                    icon = Icons.Rounded.Description,
+                    title = strings.termsTitle,
+                    summary = strings.termsSummary,
+                    readLabel = strings.readFullPolicyBtn,
+                    onReadClick = { activePolicyModal = PolicyModalType.TERMS },
+                    testTag = "login_read_terms_button"
                 )
             }
 
@@ -388,15 +402,15 @@ fun LoginScreen(
 
     activePolicyModal?.let { modalType ->
         PolicyViewerDialog(
-            title = if (modalType == PolicyModalType.PRIVACY) {
-                strings.privacyPolicyTitle
-            } else {
-                strings.dataSavePolicyTitle
+            title = when (modalType) {
+                PolicyModalType.PRIVACY -> strings.privacyPolicyTitle
+                PolicyModalType.TERMS -> strings.termsTitle
+                PolicyModalType.DATA_SAVE -> strings.dataSavePolicyTitle
             },
-            body = if (modalType == PolicyModalType.PRIVACY) {
-                strings.privacyPolicyFull
-            } else {
-                strings.dataSavePolicyFull
+            body = when (modalType) {
+                PolicyModalType.PRIVACY -> strings.privacyPolicyFull
+                PolicyModalType.TERMS -> strings.termsFull
+                PolicyModalType.DATA_SAVE -> strings.dataSavePolicyFull
             },
             onDismiss = { activePolicyModal = null }
         )
@@ -596,6 +610,18 @@ fun AccountManagementScreen(
             )
         }
 
+        // Terms & Conditions
+        item {
+            PolicyInfoCard(
+                icon = Icons.Rounded.Description,
+                title = strings.termsTitle,
+                summary = strings.termsSummary,
+                readLabel = strings.readFullPolicyBtn,
+                onReadClick = { activePolicyModal = PolicyModalType.TERMS },
+                testTag = "account_read_terms_button"
+            )
+        }
+
         // Data Save Policy
         item {
             Card(
@@ -767,15 +793,15 @@ fun AccountManagementScreen(
 
     activePolicyModal?.let { modalType ->
         PolicyViewerDialog(
-            title = if (modalType == PolicyModalType.PRIVACY) {
-                strings.privacyPolicyTitle
-            } else {
-                strings.dataSavePolicyTitle
+            title = when (modalType) {
+                PolicyModalType.PRIVACY -> strings.privacyPolicyTitle
+                PolicyModalType.TERMS -> strings.termsTitle
+                PolicyModalType.DATA_SAVE -> strings.dataSavePolicyTitle
             },
-            body = if (modalType == PolicyModalType.PRIVACY) {
-                strings.privacyPolicyFull
-            } else {
-                strings.dataSavePolicyFull
+            body = when (modalType) {
+                PolicyModalType.PRIVACY -> strings.privacyPolicyFull
+                PolicyModalType.TERMS -> strings.termsFull
+                PolicyModalType.DATA_SAVE -> strings.dataSavePolicyFull
             },
             onDismiss = { activePolicyModal = null }
         )

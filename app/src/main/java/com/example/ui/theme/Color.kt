@@ -12,11 +12,11 @@ val CyanPlasma = Color(0xFF00F0FF)
 val CyanOnPrimary = Color(0xFF001C24)
 val ElectricBlue = Color(0xFF2979FF)
 val DeepBlueContainer = Color(0xFF0D2347)
-val NeonViolet = Color(0xFF8B5CF6)
+val NeonViolet = Color(0xFF7C3AED)
 val BridgeEmerald = Color(0xFF10B981)
 
 val TextPrimary = Color(0xFFEAF6FF)
-val TextSecondary = Color(0xFF8CA8C8)
+val TextSecondary = Color(0xFFA4BEDB)
 val ErrorCoral = Color(0xFFFF4D6D)
 val ErrorContainerDark = Color(0xFF3E101C)
 

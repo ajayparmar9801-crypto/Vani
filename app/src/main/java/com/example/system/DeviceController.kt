@@ -322,12 +322,11 @@ class DeviceController(private val context: Context) {
     }
 
     private fun controlFlashlight(target: String, message: String): DeviceActionOutcome {
-        val hint = "${target.lowercase()} ${message.lowercase()}"
-        val desiredState = when {
-            hint.contains("off") || hint.contains("બંધ") || hint.contains("bandh") -> false
-            hint.contains("on") || hint.contains("ચાલુ") || hint.contains("chalu") -> true
-            else -> !isTorchOn
-        }
+        val desiredState = VaniInputValidators.resolveFlashlightDesiredState(
+            target = target,
+            message = message,
+            currentTorchOn = isTorchOn
+        )
 
         return try {
             val cameraManager = appContext.getSystemService(Context.CAMERA_SERVICE) as CameraManager
@@ -360,9 +359,7 @@ class DeviceController(private val context: Context) {
     ): DeviceActionOutcome {
         val combined = "${target.lowercase()} ${targetEnglish.lowercase()}".trim()
 
-        if (isFocusModeActive && (combined.contains("instagram") || combined.contains("insta") ||
-                combined.contains("youtube") || combined.contains("facebook") || combined.contains("fb"))
-        ) {
+        if (isFocusModeActive && VaniInputValidators.isDistractingAppBlockedInFocusMode(target, targetEnglish)) {
             return DeviceActionOutcome.Failed(
                 "ફોકસ મોડ સક્રિય છે! અભ્યાસ પૂરો ન થાય ત્યાં સુધી $target અટકાવવામાં આવી છે."
             )
@@ -385,9 +382,16 @@ class DeviceController(private val context: Context) {
             val (displayName, pkgName) = matched
             val launchIntent = appContext.packageManager.getLaunchIntentForPackage(pkgName)
             if (launchIntent != null) {
-                launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                appContext.startActivity(launchIntent)
-                return DeviceActionOutcome.Executed("$displayName એપ ખોલી રહ્યો છું.")
+                return launchActivityIntent(
+                    launchIntent,
+                    "તમારા ફોનમાં $displayName એપ ખોલી શકાઈ નહીં."
+                ).let { outcome ->
+                    if (outcome is DeviceActionOutcome.Executed) {
+                        DeviceActionOutcome.Executed("$displayName એપ ખોલી રહ્યો છું.")
+                    } else {
+                        outcome
+                    }
+                }
             }
             return DeviceActionOutcome.Failed("તમારા ફોનમાં $displayName એપ ઇન્સ્ટોલ થયેલ નથી.")
         }

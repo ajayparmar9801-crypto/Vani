@@ -276,7 +276,7 @@ fun HudStatusAndLanguageRow(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Language,
-                    contentDescription = "Global language",
+                    contentDescription = strings.globalLangTitle,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
@@ -523,7 +523,7 @@ fun ActionExecutedToast(
                 }
                 IconButton(
                     onClick = onDismiss,
-                    modifier = Modifier.size(28.dp)
+                    modifier = Modifier.minimumInteractiveComponentSize()
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
