@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Vani Logo">
+  <defs>
+    <radialGradient id="orbGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#E0FCFF"/>
+      <stop offset="40%" stop-color="#00F0FF"/>
+      <stop offset="80%" stop-color="#2979FF"/>
+      <stop offset="100%" stop-color="#050811"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="#050811"/>
+  <circle cx="64" cy="64" r="48" fill="none" stroke="#00F0FF" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="64" cy="64" r="34" fill="url(#orbGrad)"/>
+  <path d="M46 56 L64 82 L82 56" fill="none" stroke="#050811" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

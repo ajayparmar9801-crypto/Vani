@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Vani Voice Assistant Social Preview">
+  <defs>
+    <radialGradient id="bgGlow" cx="72%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#00F0FF" stop-opacity="0.28"/>
+      <stop offset="45%" stop-color="#2979FF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#050811" stop-opacity="1"/>
+    </radialGradient>
+    <radialGradient id="coreOrb" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#EAFBFF"/>
+      <stop offset="35%" stop-color="#00F0FF"/>
+      <stop offset="75%" stop-color="#2979FF"/>
+      <stop offset="100%" stop-color="#09152E"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#050811"/>
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+  <circle cx="880" cy="315" r="195" fill="none" stroke="#00F0FF" stroke-opacity="0.25" stroke-width="2" stroke-dasharray="10 8"/>
+  <circle cx="880" cy="315" r="155" fill="none" stroke="#7C3AED" stroke-opacity="0.45" stroke-width="2"/>
+  <circle cx="880" cy="315" r="118" fill="url(#coreOrb)"/>
+  <text x="88" y="170" fill="#00F0FF" font-family="monospace" font-size="24" letter-spacing="4">VANI // SYSTEM ONLINE</text>
+  <text x="88" y="265" fill="#EAF6FF" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="76">Vani (વાણી)</text>
+  <text x="88" y="335" fill="#A4BEDB" font-family="system-ui, -apple-system, sans-serif" font-size="30">Elder Care &amp; Student Companion</text>
+  <text x="88" y="385" fill="#A4BEDB" font-family="system-ui, -apple-system, sans-serif" font-size="28">16 Languages • Voice Security • Android Control</text>
+  <rect x="88" y="445" width="230" height="54" rx="27" fill="#0D2347" stroke="#00F0FF" stroke-opacity="0.7"/>
+  <text x="122" y="480" fill="#00F0FF" font-family="system-ui, sans-serif" font-weight="700" font-size="22">👴 Elder Mode</text>
+  <rect x="338" y="445" width="250" height="54" rx="27" fill="#1D123D" stroke="#7C3AED" stroke-opacity="0.9"/>
+  <text x="370" y="480" fill="#EAF6FF" font-family="system-ui, sans-serif" font-weight="700" font-size="22">🎓 Student Mode</text>
+</svg>

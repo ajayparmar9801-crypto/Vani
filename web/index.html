@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vani (વાણી) — Elder Care &amp; Student Voice Assistant</title>
+  <meta name="description" content="Vani is a futuristic multilingual voice assistant built for Elder Care and Students with Gujarati, Hindi, and English voice commands, SOS alerts, medicine reminders, and Focus Mode.">
+  <link rel="canonical" href="https://vani-self.vercel.app/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://vani-self.vercel.app/">
+  <meta property="og:title" content="Vani (વાણી) — Elder Care &amp; Student Voice Assistant">
+  <meta property="og:description" content="Hands-free Gujarati, Hindi, and English voice control with Elder Care Mode, Student Study Mode, Owner Voice Security, and Android APK.">
+  <meta property="og:image" content="https://vani-self.vercel.app/og-preview.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vani (વાણી) — Elder Care &amp; Student Voice Assistant">
+  <meta name="twitter:description" content="Smart voice assistant with Elder Care Mode, Student Mode, 16 global languages, and Android device control.">
+  <meta name="twitter:image" content="https://vani-self.vercel.app/og-preview.svg">
+  <meta name="theme-color" content="#050811">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hud-header">
+    <div class="container hud-bar">
+      <div class="brand-group">
+        <img src="/favicon.svg" alt="Vani glowing plasma orb logo" class="brand-logo" width="40" height="40">
+        <div>
+          <p class="brand-title">VANI // SYSTEM ONLINE</p>
+          <div class="hud-telemetry">
+            <span id="bridge-badge" class="badge-bridge">WEB MODE</span>
+            <span id="battery-label">BAT 100%</span>
+            <span aria-hidden="true">•</span>
+            <span id="clock-label">--:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#assistant" class="nav-link">Assistant</a>
+          <a href="#modes" class="nav-link">Modes</a>
+          <a href="#android-apk" class="nav-link">Android APK</a>
+          <a href="#contact" class="nav-link">Support</a>
+        </nav>
+        <label for="lang-select" class="sr-only">Choose interface language</label>
+        <select id="lang-select" class="lang-select" aria-label="Interface language">
+          <option value="gu-IN" selected>🇮🇳 ગુજરાતી (gu-IN)</option>
+          <option value="hi-IN">🇮🇳 हिन्दी (hi-IN)</option>
+          <option value="en-IN">🇮🇳 English (en-IN)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="assistant" class="hero container">
+      <div class="mode-switcher" role="group" aria-label="Assistant user mode">
+        <button id="mode-elder-btn" type="button" class="mode-btn is-active" aria-pressed="true">👴 વડીલ મોડ</button>
+        <button id="mode-student-btn" type="button" class="mode-btn" aria-pressed="false">🎓 વિદ્યાર્થી મોડ</button>
+      </div>
+
+      <div class="orb-stage">
+        <div id="orb-shell" class="orb-shell" aria-hidden="true">
+          <div class="orb-ring"></div>
+          <div class="orb-ring orb-ring--outer"></div>
+          <div class="orb-core"></div>
+        </div>
+        <div class="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">તૈયાર • બોલવા માટે માઇક દબાવો</span>
+        </div>
+      </div>
+
+      <h1 id="hero-title" class="hero-title">વાણી — તમારો સ્માર્ટ પરિવાર અને અભ્યાસ સાથી</h1>
+      <p id="hero-subtitle" class="hero-subtitle">
+        વડીલ સંભાળ મોડ અને વિદ્યાર્થી મોડ સાથે ગુજરાતી, હિન્દી અને અંગ્રેજીમાં અવાજ નિયંત્રણ, WhatsApp, SOS અને ફોકસ ટાઇમર.
+      </p>
+
+      <div id="sos-banner" class="alert-card alert-card--sos hidden" role="alert">
+        <div>
+          <strong>🚨 Emergency SOS Active</strong>
+          <p style="margin: 0.2rem 0 0;">Emergency alert card triggered. Use your Android app for direct one-tap SOS SMS &amp; Call.</p>
+        </div>
+        <button id="sos-dismiss-btn" type="button" class="btn-secondary">Close</button>
+      </div>
+
+      <div id="focus-banner" class="alert-card hidden" role="status">
+        <div>
+          <strong>⏱️ Focus Mode Running — <span id="focus-timer-text">60:00</span></strong>
+          <p style="margin: 0.2rem 0 0;">Stay distraction-free. Android APK blocks Instagram, YouTube &amp; Facebook during focus sessions.</p>
+        </div>
+        <button id="focus-stop-btn" type="button" class="btn-secondary">Stop</button>
+      </div>
+
+      <div id="quick-pills" class="quick-pills" aria-label="Quick voice commands"></div>
+
+      <div class="voice-dock">
+        <button id="mic-btn" type="button" class="btn-mic" aria-label="Start voice command">🎙️</button>
+        <label for="command-input" class="sr-only">Type a voice command</label>
+        <input id="command-input" type="text" class="command-input" placeholder="ગુજરાતીમાં કમાન્ડ લખો...">
+        <button id="send-command-btn" type="button" class="btn-primary">મોકલો</button>
+      </div>
+
+      <div class="glass-grid">
+        <article class="glass-card">
+          <p id="user-card-label" class="card-eyebrow">તમે કહ્યું…</p>
+          <p id="user-card-text" style="margin: 0;">હેલો વાણી, આજે કેમ છો?</p>
+        </article>
+        <article class="glass-card glass-card--accent">
+          <p id="reply-card-label" class="card-eyebrow">વાણીનો જવાબ</p>
+          <p id="reply-card-text" style="margin: 0;">નમસ્તે! હું વાણી છું. તમે મને કૉલ કરવા, દવાનું રિમાઇન્ડર મૂકવા અથવા ટોર્ચ ચાલુ કરવા કહી શકો છો.</p>
+        </article>
+        <article class="glass-card">
+          <p class="card-eyebrow">Structured Action JSON</p>
+          <pre id="json-preview" class="json-preview">{
+  "action": "chat",
+  "target": "",
+  "message": "",
+  "reply": "Ready"
+}</pre>
+        </article>
+      </div>
+    </section>
+
+    <section id="modes" class="section container">
+      <h2 class="section-title">Designed for Both Generations</h2>
+      <p class="section-desc">Switch seamlessly between Elder Care Mode and Student Mode with adapted typography, voice speed, and smart quick actions.</p>
+      <div class="glass-grid">
+        <article class="glass-card">
+          <p class="card-eyebrow">👴 Elder Care Mode</p>
+          <h3>High-Readability Family Helper</h3>
+          <p style="color: var(--text-muted);">Calm 0.85x speech pace, larger text, one-tap family calls, WhatsApp video calling, local medicine reminders, flashlight toggle, and instant SOS card.</p>
+        </article>
+        <article class="glass-card">
+          <p class="card-eyebrow">🎓 Student Mode</p>
+          <h3>Smart Study &amp; Focus Companion</h3>
+          <p style="color: var(--text-muted);">Step-by-step topic explanations, lesson summaries, camera textbook photo Q&amp;A in the Android APK, and a 1-hour Pomodoro Focus Mode.</p>
+        </article>
+        <article class="glass-card">
+          <p class="card-eyebrow">🛡️ Owner Voice Security</p>
+          <h3>Voiceprint &amp; PIN Protection</h3>
+          <p style="color: var(--text-muted);">Encrypted on-device speaker verification prevents unauthorized voice commands from locking the screen or triggering protected device actions.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="android-apk" class="section container">
+      <h2 class="section-title">Vani Android App (Native APK)</h2>
+      <p class="section-desc">While the web preview runs Web Speech API and WhatsApp web links, the native Android APK unlocks full device hardware and security controls.</p>
+      <div class="glass-grid">
+        <article class="glass-card">
+          <p class="card-eyebrow">Native Android Capabilities</p>
+          <ul style="padding-left: 1.1rem; margin: 0.5rem 0 0; color: var(--text-muted);">
+            <li>Direct Phone Calls &amp; Contact Name Resolution</li>
+            <li>WhatsApp Messages &amp; Direct Video Call Intents</li>
+            <li>Camera Flashlight/Torch, Wi-Fi, Bluetooth &amp; Battery</li>
+            <li>Device Admin Screen Lock &amp; Owner Voiceprint Guard</li>
+            <li>Gemini Vision Textbook Photo Solver</li>
+          </ul>
+        </article>
+        <article class="glass-card glass-card--accent">
+          <p class="card-eyebrow">Web vs Android Bridge</p>
+          <p style="color: var(--text-muted);">Open this site inside Vani's Android WebView container to enable <code>window.AndroidBridge</code> automatically, or export the signed APK from AI Studio's <strong>Settings → Build APK</strong> menu.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem;">
+            <a href="/privacy" class="btn-secondary">Read Privacy Policy</a>
+            <a href="/terms" class="btn-secondary">Read Terms</a>
+          </div>
+        </article>
+      </div>
+
+      <h3 style="margin-top: 2rem;">Launch Readiness Verified</h3>
+      <div class="checklist-badges">
+        <div class="check-item"><span class="check-dot">✓</span> Sitemap + robots.txt</div>
+        <div class="check-item"><span class="check-dot">✓</span> Privacy Policy &amp; Terms</div>
+        <div class="check-item"><span class="check-dot">✓</span> Cookie Consent Banner</div>
+        <div class="check-item"><span class="check-dot">✓</span> Zero Exposed Frontend Secrets</div>
+        <div class="check-item"><span class="check-dot">✓</span> HTTPS &amp; Security Headers</div>
+        <div class="check-item"><span class="check-dot">✓</span> Custom 404 Page &amp; Clean URLs</div>
+        <div class="check-item"><span class="check-dot">✓</span> WCAG AA Contrast &amp; Alt Text</div>
+        <div class="check-item"><span class="check-dot">✓</span> Client-Side Form Validation</div>
+      </div>
+    </section>
+
+    <section id="contact" class="section container">
+      <h2 class="section-title">Contact &amp; Feedback</h2>
+      <p class="section-desc">Have a question about Vani Android APK or Elder/Student features? Send a validated message below.</p>
+      <form id="contact-form" class="form-card" novalidate>
+        <div class="form-field">
+          <label for="contact-name">Full Name *</label>
+          <input id="contact-name" name="name" type="text" class="form-control" required minlength="2" maxlength="80" placeholder="Your name">
+          <p id="err-name" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="contact-email">Email Address *</label>
+          <input id="contact-email" name="email" type="email" class="form-control" required maxlength="120" placeholder="you@example.com">
+          <p id="err-email" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="contact-phone">Phone / WhatsApp (Optional)</label>
+          <input id="contact-phone" name="phone" type="tel" class="form-control" maxlength="20" placeholder="+91 98765 43210">
+          <p id="err-phone" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="contact-message">Message *</label>
+          <textarea id="contact-message" name="message" rows="4" class="form-control" required minlength="10" maxlength="800" placeholder="Tell us how you plan to use Vani..."></textarea>
+          <p id="err-message" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="btn-primary">Submit Feedback</button>
+        <div id="contact-success" class="form-success hidden" role="status">
+          Thank you! Your validated feedback was recorded locally. For direct support, contact the Vani team via the app settings.
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <p style="margin: 0;">© 2026 Vani (વાણી). Built with privacy, accessibility, and multi-language care.</p>
+      <div class="footer-links">
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <button id="reopen-cookie-btn" type="button" class="btn-secondary" style="min-height: 40px; padding: 0.35rem 0.9rem;">Cookie Settings</button>
+      </div>
+    </div>
+  </footer>
+
+  <aside id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Cookie and storage preferences">
+    <p style="margin: 0; max-width: 540px;">
+      Vani uses essential browser storage to remember your selected language, mode (Elder/Student), and local medicine reminders. Read our <a href="/privacy">Privacy Policy</a>.
+    </p>
+    <div class="cookie-actions">
+      <button id="cookie-essential-btn" type="button" class="btn-secondary">Essential Only</button>
+      <button id="cookie-accept-btn" type="button" class="btn-primary">Accept All</button>
+    </div>
+  </aside>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
