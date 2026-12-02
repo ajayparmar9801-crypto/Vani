@@ -40,7 +40,7 @@
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#assistant" class="nav-link">Assistant</a>
           <a href="#modes" class="nav-link">Modes</a>
-          <a href="#android-apk" class="nav-link">Android APK</a>
+          <button id="open-apk-modal-btn" type="button" class="nav-link" style="background:none;border:none;cursor:pointer;">Android APK</button>
           <a href="#contact" class="nav-link">Support</a>
         </nav>
         <label for="lang-select" class="sr-only">Choose interface language</label>
@@ -61,15 +61,15 @@
       </div>
 
       <div class="orb-stage">
-        <div id="orb-shell" class="orb-shell" aria-hidden="true">
-          <div class="orb-ring"></div>
-          <div class="orb-ring orb-ring--outer"></div>
-          <div class="orb-core"></div>
-        </div>
-        <div class="status-pill" aria-live="polite">
-          <span class="status-dot"></span>
+        <button id="orb-shell" type="button" class="orb-shell" aria-label="Tap to speak with Vani">
+          <div class="orb-ring" aria-hidden="true"></div>
+          <div class="orb-ring orb-ring--outer" aria-hidden="true"></div>
+          <div class="orb-core" aria-hidden="true"></div>
+        </button>
+        <button id="status-pill-btn" type="button" class="status-pill" aria-live="polite">
+          <span id="status-dot" class="status-dot" aria-hidden="true"></span>
           <span id="status-text">તૈયાર • બોલવા માટે માઇક દબાવો</span>
-        </div>
+        </button>
       </div>
 
       <h1 id="hero-title" class="hero-title">વાણી — તમારો સ્માર્ટ પરિવાર અને અભ્યાસ સાથી</h1>
@@ -239,6 +239,22 @@
       <button id="cookie-accept-btn" type="button" class="btn-primary">Accept All</button>
     </div>
   </aside>
+
+  <div id="apk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title">
+    <div class="modal-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
+        <h2 id="apk-modal-title" style="margin:0;font-size:1.3rem;">Vani Android App (APK)</h2>
+        <button id="close-apk-modal-btn" type="button" class="btn-secondary" style="min-height:42px;">Close</button>
+      </div>
+      <p style="color:var(--text-muted);margin-top:0.75rem;">
+        Download or build the native Android APK from Google AI Studio (<strong>Settings → Build APK</strong>) to unlock hardware Phone Calls, WhatsApp Video Calls, Flashlight/Torch, Owner Voiceprint Lock, and Gemini Vision textbook solving.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.1rem;">
+        <a href="#android-apk" id="apk-learn-more-link" class="btn-primary">View Native Features</a>
+        <a href="/privacy" class="btn-secondary">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
 
   <script src="/app.js" defer></script>
 </body>

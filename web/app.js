@@ -5,9 +5,10 @@
       heroSubtitle: "વડીલ સંભાળ મોડ અને વિદ્યાર્થી મોડ સાથે ગુજરાતી, હિન્દી અને અંગ્રેજીમાં અવાજ નિયંત્રણ, WhatsApp, SOS અને ફોકસ ટાઇમર.",
       modeElder: "👴 વડીલ મોડ",
       modeStudent: "🎓 વિદ્યાર્થી મોડ",
-      statusReady: "તૈયાર • બોલવા માટે માઇક દબાવો",
-      statusListening: "સાંભળી રહ્યો છું…",
-      statusSpeaking: "વાણી બોલી રહી છે…",
+      statusReady: "તૈયાર • બોલવા માટે માઈક અથવા ઓર્બ દબાવો",
+      statusListening: "સાંભળી રહી છું... બોલો",
+      statusThinking: "વિચારી રહી છું...",
+      statusSpeaking: "વાણી બોલી રહી છે...",
       userLabel: "તમે કહ્યું…",
       replyLabel: "વાણીનો જવાબ",
       placeholder: "ગુજરાતીમાં કમાન્ડ લખો (ઉદા. ટોર્ચ ચાલુ કરો, WhatsApp મેસેજ)...",
@@ -35,9 +36,10 @@
       heroSubtitle: "बुज़ुर्ग देखभाल मोड और छात्र मोड के साथ हिंदी, गुजराती और अंग्रेज़ी में वॉइस कंट्रोल, WhatsApp, SOS और फोकस टाइमर।",
       modeElder: "👴 बुज़ुर्ग मोड",
       modeStudent: "🎓 छात्र मोड",
-      statusReady: "तैयार • बोलने के लिए माइक दबाएँ",
-      statusListening: "सुन रहा हूँ…",
-      statusSpeaking: "वाणी बोल रही है…",
+      statusReady: "तैयार • बोलने के लिए माइक या ऑर्ब दबाएँ",
+      statusListening: "सुन रही हूँ... बोलें",
+      statusThinking: "सोच रही हूँ...",
+      statusSpeaking: "वाणी बोल रही है...",
       userLabel: "आपने कहा…",
       replyLabel: "वाणी का उत्तर",
       placeholder: "हिंदी में कमांड लिखें (जैसे टॉर्च चालू करें, बैटरी बताएं)...",
@@ -65,9 +67,10 @@
       heroSubtitle: "Dedicated Elder Care Mode and Student Mode with multilingual voice control, WhatsApp messaging, SOS alerts, and a 1-hour focus timer.",
       modeElder: "👴 Elder Mode",
       modeStudent: "🎓 Student Mode",
-      statusReady: "READY • Tap mic or run a quick action",
-      statusListening: "Listening…",
-      statusSpeaking: "Speaking…",
+      statusReady: "READY • Tap mic or orb to speak",
+      statusListening: "Listening… speak now",
+      statusThinking: "Thinking…",
+      statusSpeaking: "Vani is speaking…",
       userLabel: "You said…",
       replyLabel: "Vani Reply",
       placeholder: "Type a command (e.g., WhatsApp message, battery, focus mode)...",
@@ -92,14 +95,18 @@
     }
   };
 
-  let state = {
+  const state = {
     lang: "gu-IN",
     mode: "elder",
     torchOn: false,
     batteryPercent: "100%",
+    isListening: false,
+    isSpeaking: false,
     focusSeconds: 0,
     focusInterval: null
   };
+
+  let recognition = null;
 
   const els = {
     bridgeBadge: document.getElementById("bridge-badge"),
@@ -109,6 +116,8 @@
     elderBtn: document.getElementById("mode-elder-btn"),
     studentBtn: document.getElementById("mode-student-btn"),
     orbShell: document.getElementById("orb-shell"),
+    statusPillBtn: document.getElementById("status-pill-btn"),
+    statusDot: document.getElementById("status-dot"),
     statusText: document.getElementById("status-text"),
     heroTitle: document.getElementById("hero-title"),
     heroSubtitle: document.getElementById("hero-subtitle"),
@@ -130,19 +139,26 @@
     cookieAccept: document.getElementById("cookie-accept-btn"),
     cookieEssential: document.getElementById("cookie-essential-btn"),
     cookieReopen: document.getElementById("reopen-cookie-btn"),
-    contactForm: document.getElementById("contact-form")
+    contactForm: document.getElementById("contact-form"),
+    apkModal: document.getElementById("apk-modal"),
+    openApkBtn: document.getElementById("open-apk-modal-btn"),
+    closeApkBtn: document.getElementById("close-apk-modal-btn"),
+    apkLearnMoreLink: document.getElementById("apk-learn-more-link")
   };
 
   function updateClock() {
     if (!els.clockLabel) return;
-    const now = new Date();
-    els.clockLabel.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    els.clockLabel.textContent = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
   }
 
   function initTelemetry() {
     if (els.bridgeBadge) {
       const hasBridge = typeof window.AndroidBridge !== "undefined" && window.AndroidBridge !== null;
-      els.bridgeBadge.textContent = hasBridge ? "ANDROID BRIDGE: READY" : "WEB MODE";
+      els.bridgeBadge.textContent = hasBridge ? "ANDROID BRIDGE: READY" : "WEB MODE • ACTIVE";
     }
     if ("getBattery" in navigator && typeof navigator.getBattery === "function") {
       navigator.getBattery().then((bat) => {
@@ -158,36 +174,49 @@
     setInterval(updateClock, 1000);
   }
 
-  function setOrbState(phase) {
-    if (!els.orbShell || !els.statusText) return;
+  function setPhase(phase) {
     const s = STRINGS[state.lang] || STRINGS["gu-IN"];
-    els.orbShell.classList.remove("is-listening", "is-speaking");
-    els.micBtn?.classList.remove("is-listening");
-    if (phase === "listening") {
-      els.orbShell.classList.add("is-listening");
-      els.micBtn?.classList.add("is-listening");
-      els.statusText.textContent = s.statusListening;
-    } else if (phase === "speaking") {
-      els.orbShell.classList.add("is-speaking");
-      els.statusText.textContent = s.statusSpeaking;
-    } else {
-      els.statusText.textContent = s.statusReady;
+    state.isListening = phase === "listening";
+    state.isSpeaking = phase === "speaking";
+
+    if (els.orbShell) {
+      els.orbShell.classList.remove("is-listening", "is-thinking", "is-speaking");
+      if (phase === "listening") els.orbShell.classList.add("is-listening");
+      if (phase === "thinking") els.orbShell.classList.add("is-thinking");
+      if (phase === "speaking") els.orbShell.classList.add("is-speaking");
+    }
+    if (els.micBtn) {
+      els.micBtn.classList.toggle("is-listening", phase === "listening");
+    }
+    if (els.statusDot) {
+      els.statusDot.style.background =
+        phase === "listening" ? "#ef4444" :
+        phase === "thinking" ? "#a855f7" : "#10b981";
+    }
+    if (els.statusText) {
+      els.statusText.textContent =
+        phase === "listening" ? s.statusListening :
+        phase === "thinking" ? s.statusThinking :
+        phase === "speaking" ? s.statusSpeaking : s.statusReady;
     }
   }
 
   function speakText(text) {
-    if (!("speechSynthesis" in window) || !text) return;
+    if (!("speechSynthesis" in window) || !text) {
+      setPhase("idle");
+      return;
+    }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = state.lang;
     utter.rate = state.mode === "elder" ? 0.85 : 1.0;
-    utter.onstart = () => setOrbState("speaking");
-    utter.onend = () => setOrbState("idle");
-    utter.onerror = () => setOrbState("idle");
+    utter.onstart = () => setPhase("speaking");
+    utter.onend = () => setPhase("idle");
+    utter.onerror = () => setPhase("idle");
     window.speechSynthesis.speak(utter);
   }
 
-  function buildCommandFromInput(rawText, explicitAction, explicitTarget) {
+  function buildLocalFallbackCommand(rawText, explicitAction, explicitTarget) {
     const lower = rawText.toLowerCase();
     let action = explicitAction || "chat";
     let target = explicitTarget || "";
@@ -224,12 +253,12 @@
         call: `${target || "પરિવાર"} ને કૉલ કરી રહ્યો છું.`,
         whatsapp_message: "WhatsApp સંદેશ તૈયાર છે.",
         whatsapp_video_call: "WhatsApp વિડિયો કૉલ ખોલી રહ્યો છું.",
-        flashlight: "ટોર્ચ માટે Android Native Bridge જરૂરી છે.",
+        flashlight: "ટોર્ચ માટે Android Native Bridge અથવા APK જરૂરી છે.",
         battery: `હાલમાં ડિવાઇસ બેટરી ${state.batteryPercent} છે.`,
         emergency_sos: "🚨 ઇમરજન્સી SOS કાર્ડ સક્રિય કર્યું છે.",
         focus_mode: "⏱️ 60 મિનિટનો ફોકસ મોડ શરૂ થઈ ગયો છે.",
         set_reminder: "💊 દવાનું રિમાઇન્ડર સ્થાનિક સ્ટોરેજમાં સેવ થયું છે.",
-        chat: `તમારો પ્રશ્ન સમજાયો: "${rawText}". Android એપમાં સંપૂર્ણ Gemini જવાબ મળે છે.`
+        chat: `તમારો સંદેશ: "${rawText}". સંપૂર્ણ AI જવાબ માટે Vercel માં GEMINI_API_KEY સેટ કરો.`
       },
       "hi-IN": {
         call: `${target || "परिवार"} को कॉल किया जा रहा है।`,
@@ -240,7 +269,7 @@
         emergency_sos: "🚨 इमरजेंसी SOS अलर्ट सक्रिय हो गया है।",
         focus_mode: "⏱️ 60 मिनट का फोकस मोड शुरू हो गया है।",
         set_reminder: "💊 दवा रिमाइंडर सेव कर लिया गया है।",
-        chat: `आपका संदेश प्राप्त हुआ: "${rawText}".`
+        chat: `आपका संदेश: "${rawText}". पूर्ण Gemini AI उत्तर के लिए Vercel में GEMINI_API_KEY जोड़ें।`
       },
       "en-IN": {
         call: `Initiating call to ${target || "Family"}.`,
@@ -251,7 +280,7 @@
         emergency_sos: "🚨 Emergency SOS alert activated.",
         focus_mode: "⏱️ 60-minute Focus Mode timer started.",
         set_reminder: "💊 Medicine reminder saved locally.",
-        chat: `Received: "${rawText}". Install the Vani Android APK for full Gemini + device actions.`
+        chat: `Received: "${rawText}". Add GEMINI_API_KEY in Vercel Environment Variables for full live Gemini responses.`
       }
     };
 
@@ -259,9 +288,37 @@
     return { action, target, message, reply };
   }
 
-  function executeCommand(userText, explicitAction, explicitTarget) {
-    const payload = buildCommandFromInput(userText, explicitAction, explicitTarget);
+  async function askGeminiServer(userText) {
+    const resp = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: userText,
+        mode: state.mode,
+        language: state.lang
+      })
+    });
+    if (!resp.ok) {
+      throw new Error(`HTTP_${resp.status}`);
+    }
+    return await resp.json();
+  }
+
+  async function executeCommand(userText, explicitAction, explicitTarget) {
     if (els.userText) els.userText.textContent = userText;
+    setPhase("thinking");
+
+    let payload;
+    if (explicitAction && explicitAction !== "chat") {
+      payload = buildLocalFallbackCommand(userText, explicitAction, explicitTarget);
+    } else {
+      try {
+        payload = await askGeminiServer(userText);
+      } catch (_err) {
+        payload = buildLocalFallbackCommand(userText, explicitAction, explicitTarget);
+      }
+    }
+
     if (els.replyText) els.replyText.textContent = payload.reply;
     if (els.jsonPreview) els.jsonPreview.textContent = JSON.stringify(payload, null, 2);
 
@@ -305,6 +362,48 @@
     }, 1000);
   }
 
+  function toggleListening() {
+    if (state.isSpeaking && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      setPhase("idle");
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      const s = STRINGS[state.lang] || STRINGS["en-IN"];
+      executeCommand(s.defaultUser, "chat", "");
+      return;
+    }
+
+    if (state.isListening && recognition) {
+      recognition.stop();
+      setPhase("idle");
+      return;
+    }
+
+    recognition = new SpeechRec();
+    recognition.lang = state.lang;
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = () => setPhase("listening");
+    recognition.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+      if (spoken) {
+        executeCommand(spoken);
+      } else {
+        setPhase("idle");
+      }
+    };
+    recognition.onerror = () => {
+      setPhase("idle");
+    };
+    recognition.onend = () => {
+      if (state.isListening) setPhase("idle");
+    };
+    recognition.start();
+  }
+
   function renderUI() {
     const s = STRINGS[state.lang] || STRINGS["gu-IN"];
     document.documentElement.lang = state.lang.split("-")[0];
@@ -344,42 +443,9 @@
     }
   }
 
-  function initSpeechRecognition() {
-    if (!els.micBtn) return;
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      els.micBtn.title = "Voice input works in Chrome/Android WebView. Use the text box below.";
-      els.micBtn.addEventListener("click", () => {
-        const s = STRINGS[state.lang] || STRINGS["en-IN"];
-        executeCommand(s.defaultUser, "chat", "");
-      });
-      return;
-    }
-
-    els.micBtn.addEventListener("click", () => {
-      const recognition = new SpeechRec();
-      recognition.lang = state.lang;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      setOrbState("listening");
-
-      recognition.onresult = (event) => {
-        const transcript = event.results?.[0]?.[0]?.transcript || "";
-        if (transcript.trim()) executeCommand(transcript.trim());
-        else setOrbState("idle");
-      };
-      recognition.onerror = () => setOrbState("idle");
-      recognition.onend = () => {
-        if (els.orbShell?.classList.contains("is-listening")) setOrbState("idle");
-      };
-      recognition.start();
-    });
-  }
-
   function initCookieBanner() {
     if (!els.cookieBanner) return;
-    const saved = localStorage.getItem("vani_cookie_consent");
-    if (!saved) {
+    if (!localStorage.getItem("vani_cookie_consent")) {
       els.cookieBanner.classList.remove("hidden");
     }
     const saveChoice = (choice) => {
@@ -410,14 +476,12 @@
       e.preventDefault();
       let valid = true;
 
-      const nameVal = (nameInput?.value || "").trim();
-      if (nameVal.length < 2) {
+      if ((nameInput?.value || "").trim().length < 2) {
         setErr(nameInput, "err-name", "Please enter at least 2 characters for your name.");
         valid = false;
       } else setErr(nameInput, "err-name", "");
 
-      const emailVal = (emailInput?.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((emailInput?.value || "").trim())) {
         setErr(emailInput, "err-email", "Please enter a valid email address.");
         valid = false;
       } else setErr(emailInput, "err-email", "");
@@ -429,8 +493,7 @@
         valid = false;
       } else setErr(phoneInput, "err-phone", "");
 
-      const msgVal = (msgInput?.value || "").trim();
-      if (msgVal.length < 10) {
+      if ((msgInput?.value || "").trim().length < 10) {
         setErr(msgInput, "err-message", "Please enter a message of at least 10 characters.");
         valid = false;
       } else setErr(msgInput, "err-message", "");
@@ -441,6 +504,14 @@
       }
     });
   }
+
+  els.orbShell?.addEventListener("click", toggleListening);
+  els.statusPillBtn?.addEventListener("click", toggleListening);
+  els.micBtn?.addEventListener("click", toggleListening);
+
+  els.openApkBtn?.addEventListener("click", () => els.apkModal?.classList.remove("hidden"));
+  els.closeApkBtn?.addEventListener("click", () => els.apkModal?.classList.add("hidden"));
+  els.apkLearnMoreLink?.addEventListener("click", () => els.apkModal?.classList.add("hidden"));
 
   els.langSelect?.addEventListener("change", (e) => {
     state.lang = e.target.value;
@@ -473,7 +544,6 @@
   });
 
   initTelemetry();
-  initSpeechRecognition();
   initCookieBanner();
   initContactFormValidation();
   renderUI();
