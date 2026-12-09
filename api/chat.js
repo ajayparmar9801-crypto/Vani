@@ -8,7 +8,7 @@ module.exports = async function handler(req, res) {
   if (!apiKey) {
     return res.status(503).json({
       error: 'MISSING_API_KEY',
-      message: 'Please configure GEMINI_API_KEY in Vercel Environment Variables.'
+      message: 'Please configure GEMINI_API_KEY or VITE_GEMINI_API_KEY in Vercel Environment Variables.'
     });
   }
 
@@ -17,6 +17,12 @@ module.exports = async function handler(req, res) {
     const prompt = String(body.prompt || '').trim().slice(0, 2000);
     const mode = body.mode === 'student' ? 'student' : 'elder';
     const language = ['gu-IN', 'hi-IN', 'en-IN'].includes(body.language) ? body.language : 'gu-IN';
+    const contacts = Array.isArray(body.contacts)
+      ? body.contacts.slice(0, 12).map((c) => ({
+          name: String(c?.name || '').trim().slice(0, 50),
+          relation: String(c?.relation || '').trim().slice(0, 40)
+        })).filter((c) => c.name || c.relation)
+      : [];
 
     if (!prompt) {
       return res.status(400).json({ error: 'Prompt is required.' });
@@ -25,13 +31,19 @@ module.exports = async function handler(req, res) {
     const langLabel = language === 'gu-IN' ? 'Gujarati' : language === 'hi-IN' ? 'Hindi' : 'English';
     const persona =
       mode === 'elder'
-        ? `You are Vani (વાણી), a respectful, warm family care helper for elders. Use polite, caring tone, simple words, and concise 2-3 sentence replies in ${langLabel}.`
-        : `You are Vani (વાણી), an encouraging, clear study tutor for students. Break concepts into simple points with clear examples in ${langLabel}.`;
+        ? `You are Vani (વાણી), a respectful, loving family helper for elders. Speak warmly and clearly in ${langLabel}, keeping answers short (2-3 sentences), reminding about medicine or care when appropriate.`
+        : `You are Vani (વાણી), a smart, encouraging AI Tutor for students. Explain concepts step-by-step with simple examples in ${langLabel}.`;
 
-    const systemInstruction = `${persona}
-Classify the user's request into strict JSON with keys: action, target, message, reply.
+    const contactsContext = contacts.length > 0
+      ? `\nSaved family contacts (name -> relation): ${contacts.map((c) => `${c.name} (${c.relation})`).join(', ')}. Match target to the best contact name or relation when user requests a call or WhatsApp.`
+      : '';
+
+    const systemInstruction = `${persona}${contactsContext}
+Classify the user's message into strict JSON with keys: action, target, message, reply.
 Allowed action values: "call", "whatsapp_message", "whatsapp_video_call", "set_reminder", "emergency_sos", "focus_mode", "flashlight", "battery", "open_app", "chat".
-- Never include markdown formatting in "reply" so speech synthesis reads naturally.`;
+- For "set_reminder", put the medicine name in "target" and delay minutes integer as string in "message" (default "15").
+- For "whatsapp_message", put contact name/relation in "target" and message body in "message".
+- Never include markdown formatting in "reply" so browser TTS speaks cleanly.`;
 
     const endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
     const upstream = await fetch(endpoint, {

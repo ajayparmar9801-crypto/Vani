@@ -4,14 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Vani (વાણી) — Elder Care &amp; Student Voice Assistant</title>
-  <meta name="description" content="Vani is a futuristic multilingual voice assistant built for Elder Care and Students with Gujarati, Hindi, and English voice commands, SOS alerts, medicine reminders, and Focus Mode.">
+  <meta name="description" content="Vani is a futuristic multilingual voice assistant built for Elder Care and Students with Gujarati, Hindi, and English voice commands, Family Contacts, Medicine Alarms, SOS, and Focus Mode.">
   <link rel="canonical" href="https://vani-self.vercel.app/">
+  <link rel="manifest" href="/manifest.json">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/favicon.svg">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Vani">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://vani-self.vercel.app/">
   <meta property="og:title" content="Vani (વાણી) — Elder Care &amp; Student Voice Assistant">
-  <meta property="og:description" content="Hands-free Gujarati, Hindi, and English voice control with Elder Care Mode, Student Study Mode, Owner Voice Security, and Android APK.">
+  <meta property="og:description" content="Hands-free Gujarati, Hindi, and English voice control with Elder Care Mode, Student Mode, Family Contacts, Medicine Alarms, and PWA/Android APK.">
   <meta property="og:image" content="https://vani-self.vercel.app/og-preview.svg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vani (વાણી) — Elder Care &amp; Student Voice Assistant">
@@ -28,7 +34,7 @@
         <div>
           <p class="brand-title">VANI // SYSTEM ONLINE</p>
           <div class="hud-telemetry">
-            <span id="bridge-badge" class="badge-bridge">WEB MODE</span>
+            <span id="bridge-badge" class="badge-bridge">WEB MODE • ACTIVE</span>
             <span id="battery-label">BAT 100%</span>
             <span aria-hidden="true">•</span>
             <span id="clock-label">--:--:--</span>
@@ -39,7 +45,8 @@
       <div class="hud-controls">
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="#assistant" class="nav-link">Assistant</a>
-          <a href="#modes" class="nav-link">Modes</a>
+          <a href="#family-care" class="nav-link">Contacts &amp; SOS</a>
+          <a href="#medicine-care" class="nav-link">Medicine</a>
           <button id="open-apk-modal-btn" type="button" class="nav-link" style="background:none;border:none;cursor:pointer;">Android APK</button>
           <a href="#contact" class="nav-link">Support</a>
         </nav>
@@ -68,29 +75,55 @@
         </button>
         <button id="status-pill-btn" type="button" class="status-pill" aria-live="polite">
           <span id="status-dot" class="status-dot" aria-hidden="true"></span>
-          <span id="status-text">તૈયાર • બોલવા માટે માઇક દબાવો</span>
+          <span id="status-text">તૈયાર • બોલવા માટે માઈક અથવા ઓર્બ દબાવો</span>
         </button>
       </div>
 
       <h1 id="hero-title" class="hero-title">વાણી — તમારો સ્માર્ટ પરિવાર અને અભ્યાસ સાથી</h1>
       <p id="hero-subtitle" class="hero-subtitle">
-        વડીલ સંભાળ મોડ અને વિદ્યાર્થી મોડ સાથે ગુજરાતી, હિન્દી અને અંગ્રેજીમાં અવાજ નિયંત્રણ, WhatsApp, SOS અને ફોકસ ટાઇમર.
+        વડીલ સંભાળ મોડ અને વિદ્યાર્થી મોડ સાથે ગુજરાતી, હિન્દી અને અંગ્રેજીમાં અવાજ નિયંત્રણ, પરિવારને કૉલ, WhatsApp, દવાનું એલાર્મ અને SOS.
       </p>
+
+      <div id="action-banner" class="alert-card hidden" role="status">
+        <div>
+          <strong id="action-banner-title">Action Ready</strong>
+          <p id="action-banner-desc" style="margin: 0.2rem 0 0; color: var(--text-muted);"></p>
+        </div>
+        <div class="contact-actions">
+          <a id="action-banner-link" href="#family-care" target="_blank" rel="noopener noreferrer" class="btn-primary">Open</a>
+          <button id="action-banner-close" type="button" class="btn-secondary">Close</button>
+        </div>
+      </div>
+
+      <div id="medicine-alarm-banner" class="alert-card alert-card--medicine hidden" role="alert">
+        <div>
+          <strong id="medicine-alarm-title">💊 દવાનો સમય થઈ ગયો છે!</strong>
+          <p id="medicine-alarm-desc" style="margin: 0.2rem 0 0;"></p>
+        </div>
+        <button id="medicine-taken-btn" type="button" class="btn-primary">દવા લીધી ✓</button>
+      </div>
 
       <div id="sos-banner" class="alert-card alert-card--sos hidden" role="alert">
         <div>
           <strong>🚨 Emergency SOS Active</strong>
-          <p style="margin: 0.2rem 0 0;">Emergency alert card triggered. Use your Android app for direct one-tap SOS SMS &amp; Call.</p>
+          <p id="sos-banner-desc" style="margin: 0.2rem 0 0;">Emergency alert triggered for your primary family contact.</p>
         </div>
-        <button id="sos-dismiss-btn" type="button" class="btn-secondary">Close</button>
+        <div class="contact-actions">
+          <a id="sos-call-link" href="#family-care" class="btn-call">📞 Call</a>
+          <a id="sos-wa-link" href="#family-care" target="_blank" rel="noopener noreferrer" class="btn-whatsapp">💬 WhatsApp SOS</a>
+          <button id="sos-dismiss-btn" type="button" class="btn-secondary">Close</button>
+        </div>
       </div>
 
       <div id="focus-banner" class="alert-card hidden" role="status">
         <div>
           <strong>⏱️ Focus Mode Running — <span id="focus-timer-text">60:00</span></strong>
-          <p style="margin: 0.2rem 0 0;">Stay distraction-free. Android APK blocks Instagram, YouTube &amp; Facebook during focus sessions.</p>
+          <p style="margin: 0.2rem 0 0; color: var(--text-muted);">Stay distraction-free during your 60-minute study session.</p>
         </div>
-        <button id="focus-stop-btn" type="button" class="btn-secondary">Stop</button>
+        <div class="contact-actions">
+          <button id="focus-pause-btn" type="button" class="btn-secondary">Pause</button>
+          <button id="focus-stop-btn" type="button" class="btn-secondary">Stop</button>
+        </div>
       </div>
 
       <div id="quick-pills" class="quick-pills" aria-label="Quick voice commands"></div>
@@ -98,7 +131,7 @@
       <div class="voice-dock">
         <button id="mic-btn" type="button" class="btn-mic" aria-label="Start voice command">🎙️</button>
         <label for="command-input" class="sr-only">Type a voice command</label>
-        <input id="command-input" type="text" class="command-input" placeholder="ગુજરાતીમાં કમાન્ડ લખો...">
+        <input id="command-input" type="text" class="command-input" placeholder="ગુજરાતીમાં કમાન્ડ લખો (દા.ત. રાજેશ ને ફોન કર, દીકરાને WhatsApp કર)...">
         <button id="send-command-btn" type="button" class="btn-primary">મોકલો</button>
       </div>
 
@@ -109,7 +142,7 @@
         </article>
         <article class="glass-card glass-card--accent">
           <p id="reply-card-label" class="card-eyebrow">વાણીનો જવાબ</p>
-          <p id="reply-card-text" style="margin: 0;">નમસ્તે! હું વાણી છું. તમે મને કૉલ કરવા, દવાનું રિમાઇન્ડર મૂકવા અથવા ટોર્ચ ચાલુ કરવા કહી શકો છો.</p>
+          <p id="reply-card-text" style="margin: 0;">નમસ્તે! હું વાણી છું. તમે મને પરિવારને કૉલ કરવા, દવાનું રિમાઇન્ડર મૂકવા અથવા WhatsApp મોકલવા કહી શકો છો.</p>
         </article>
         <article class="glass-card">
           <p class="card-eyebrow">Structured Action JSON</p>
@@ -123,6 +156,78 @@
       </div>
     </section>
 
+    <section id="family-care" class="section container">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;">
+        <div>
+          <h2 id="family-section-title" class="section-title">પરિવારના સંપર્કો &amp; Emergency SOS</h2>
+          <p id="family-section-desc" class="section-desc" style="margin-bottom:0;">Add family contacts (e.g., રાજેશ / દીકરો / doctor). Say or type "રાજેશ ને ફોન કર" or "દીકરાને WhatsApp કર" anytime.</p>
+        </div>
+        <button id="instant-sos-btn" type="button" class="btn-sos">🚨 Instant Emergency SOS</button>
+      </div>
+
+      <div class="two-col-grid">
+        <form id="family-contact-form" class="form-card" style="max-width:none;" novalidate>
+          <h3 style="margin-top:0;">Add Family Contact</h3>
+          <div class="form-field">
+            <label for="fc-name">Name *</label>
+            <input id="fc-name" type="text" class="form-control" required maxlength="50" placeholder="e.g., રાજેશ / Rajesh">
+            <p id="err-fc-name" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="fc-relation">Relation *</label>
+            <input id="fc-relation" type="text" class="form-control" required maxlength="40" placeholder="e.g., દીકરો, doctor, મમ્મી">
+            <p id="err-fc-relation" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="form-field">
+            <label for="fc-phone">10-Digit Mobile Number *</label>
+            <input id="fc-phone" type="tel" class="form-control" required maxlength="15" placeholder="9876543210">
+            <p id="err-fc-phone" class="field-error" aria-live="polite"></p>
+          </div>
+          <button type="submit" class="btn-primary">Save Family Contact</button>
+        </form>
+
+        <div class="glass-card">
+          <p class="card-eyebrow">Saved Contacts (localStorage)</p>
+          <p style="color:var(--text-muted);margin:0;">First contact is automatically used for <strong>🚨 Instant Emergency SOS</strong>.</p>
+          <div id="family-contacts-list" class="contact-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="medicine-care" class="section container">
+      <h2 id="medicine-section-title" class="section-title">💊 દવાનું રિમાઇન્ડર (Medicine Alarm)</h2>
+      <p id="medicine-section-desc" class="section-desc">Schedule local medicine alarms with audible sound alerts and spoken Gujarati/Hindi/English reminders.</p>
+
+      <div class="two-col-grid">
+        <form id="medicine-form" class="form-card" style="max-width:none;" novalidate>
+          <h3 style="margin-top:0;">Set Medicine Reminder</h3>
+          <div class="form-field">
+            <label for="med-name">Medicine Name *</label>
+            <input id="med-name" type="text" class="form-control" required maxlength="60" placeholder="e.g., બીપી ની ગોળી / Sugar Tablet">
+            <p id="err-med-name" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <p style="font-weight:600;margin-bottom:0.45rem;">Remind After:</p>
+          <div class="delay-chips" role="group" aria-label="Reminder delay presets">
+            <button type="button" class="chip-btn is-active" data-delay="1">1 min</button>
+            <button type="button" class="chip-btn" data-delay="15">15 min</button>
+            <button type="button" class="chip-btn" data-delay="30">30 min</button>
+            <button type="button" class="chip-btn" data-delay="60">60 min</button>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:0.65rem;">
+            <button type="submit" class="btn-primary">Set Alarm</button>
+            <button id="test-alarm-btn" type="button" class="btn-secondary">🔔 Test Alarm Sound</button>
+          </div>
+        </form>
+
+        <div class="glass-card">
+          <p class="card-eyebrow">Active Medicine Alarms</p>
+          <div id="medicine-list" class="reminder-list"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="modes" class="section container">
       <h2 class="section-title">Designed for Both Generations</h2>
       <p class="section-desc">Switch seamlessly between Elder Care Mode and Student Mode with adapted typography, voice speed, and smart quick actions.</p>
@@ -130,61 +235,24 @@
         <article class="glass-card">
           <p class="card-eyebrow">👴 Elder Care Mode</p>
           <h3>High-Readability Family Helper</h3>
-          <p style="color: var(--text-muted);">Calm 0.85x speech pace, larger text, one-tap family calls, WhatsApp video calling, local medicine reminders, flashlight toggle, and instant SOS card.</p>
+          <p style="color: var(--text-muted);">Calm 0.85x speech pace, enlarged text, one-tap family calls, WhatsApp messaging, local medicine audio alarms, and instant SOS.</p>
         </article>
         <article class="glass-card">
           <p class="card-eyebrow">🎓 Student Mode</p>
           <h3>Smart Study &amp; Focus Companion</h3>
-          <p style="color: var(--text-muted);">Step-by-step topic explanations, lesson summaries, camera textbook photo Q&amp;A in the Android APK, and a 1-hour Pomodoro Focus Mode.</p>
+          <p style="color: var(--text-muted);">Step-by-step Gemini tutor explanations in your language plus a live 60-minute Pomodoro Focus Mode timer.</p>
         </article>
         <article class="glass-card">
-          <p class="card-eyebrow">🛡️ Owner Voice Security</p>
-          <h3>Voiceprint &amp; PIN Protection</h3>
-          <p style="color: var(--text-muted);">Encrypted on-device speaker verification prevents unauthorized voice commands from locking the screen or triggering protected device actions.</p>
+          <p class="card-eyebrow">📱 PWA &amp; Android APK</p>
+          <h3>Install Anywhere</h3>
+          <p style="color: var(--text-muted);">Install Vani directly to your phone Home Screen as a Progressive Web App, or build the native Android APK for hardware Torch &amp; Voiceprint Lock.</p>
         </article>
-      </div>
-    </section>
-
-    <section id="android-apk" class="section container">
-      <h2 class="section-title">Vani Android App (Native APK)</h2>
-      <p class="section-desc">While the web preview runs Web Speech API and WhatsApp web links, the native Android APK unlocks full device hardware and security controls.</p>
-      <div class="glass-grid">
-        <article class="glass-card">
-          <p class="card-eyebrow">Native Android Capabilities</p>
-          <ul style="padding-left: 1.1rem; margin: 0.5rem 0 0; color: var(--text-muted);">
-            <li>Direct Phone Calls &amp; Contact Name Resolution</li>
-            <li>WhatsApp Messages &amp; Direct Video Call Intents</li>
-            <li>Camera Flashlight/Torch, Wi-Fi, Bluetooth &amp; Battery</li>
-            <li>Device Admin Screen Lock &amp; Owner Voiceprint Guard</li>
-            <li>Gemini Vision Textbook Photo Solver</li>
-          </ul>
-        </article>
-        <article class="glass-card glass-card--accent">
-          <p class="card-eyebrow">Web vs Android Bridge</p>
-          <p style="color: var(--text-muted);">Open this site inside Vani's Android WebView container to enable <code>window.AndroidBridge</code> automatically, or export the signed APK from AI Studio's <strong>Settings → Build APK</strong> menu.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; margin-top: 1rem;">
-            <a href="/privacy" class="btn-secondary">Read Privacy Policy</a>
-            <a href="/terms" class="btn-secondary">Read Terms</a>
-          </div>
-        </article>
-      </div>
-
-      <h3 style="margin-top: 2rem;">Launch Readiness Verified</h3>
-      <div class="checklist-badges">
-        <div class="check-item"><span class="check-dot">✓</span> Sitemap + robots.txt</div>
-        <div class="check-item"><span class="check-dot">✓</span> Privacy Policy &amp; Terms</div>
-        <div class="check-item"><span class="check-dot">✓</span> Cookie Consent Banner</div>
-        <div class="check-item"><span class="check-dot">✓</span> Zero Exposed Frontend Secrets</div>
-        <div class="check-item"><span class="check-dot">✓</span> HTTPS &amp; Security Headers</div>
-        <div class="check-item"><span class="check-dot">✓</span> Custom 404 Page &amp; Clean URLs</div>
-        <div class="check-item"><span class="check-dot">✓</span> WCAG AA Contrast &amp; Alt Text</div>
-        <div class="check-item"><span class="check-dot">✓</span> Client-Side Form Validation</div>
       </div>
     </section>
 
     <section id="contact" class="section container">
-      <h2 class="section-title">Contact &amp; Feedback</h2>
-      <p class="section-desc">Have a question about Vani Android APK or Elder/Student features? Send a validated message below.</p>
+      <h2 class="section-title">Contact &amp; Support</h2>
+      <p class="section-desc">Have a question about Vani? Send feedback or check our policies below.</p>
       <form id="contact-form" class="form-card" novalidate>
         <div class="form-field">
           <label for="contact-name">Full Name *</label>
@@ -212,7 +280,7 @@
 
         <button type="submit" class="btn-primary">Submit Feedback</button>
         <div id="contact-success" class="form-success hidden" role="status">
-          Thank you! Your validated feedback was recorded locally. For direct support, contact the Vani team via the app settings.
+          Thank you! Your validated feedback was recorded locally.
         </div>
       </form>
     </section>
@@ -232,7 +300,7 @@
 
   <aside id="cookie-banner" class="cookie-banner hidden" role="dialog" aria-label="Cookie and storage preferences">
     <p style="margin: 0; max-width: 540px;">
-      Vani uses essential browser storage to remember your selected language, mode (Elder/Student), and local medicine reminders. Read our <a href="/privacy">Privacy Policy</a>.
+      Vani uses essential browser storage for your language, Elder/Student mode, family contacts, and local medicine reminders. Read our <a href="/privacy">Privacy Policy</a>.
     </p>
     <div class="cookie-actions">
       <button id="cookie-essential-btn" type="button" class="btn-secondary">Essential Only</button>
@@ -243,15 +311,22 @@
   <div id="apk-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apk-modal-title">
     <div class="modal-panel">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;">
-        <h2 id="apk-modal-title" style="margin:0;font-size:1.3rem;">Vani Android App (APK)</h2>
+        <h2 id="apk-modal-title" style="margin:0;font-size:1.3rem;">📲 Install Vani App to Home Screen &amp; Android APK</h2>
         <button id="close-apk-modal-btn" type="button" class="btn-secondary" style="min-height:42px;">Close</button>
       </div>
-      <p style="color:var(--text-muted);margin-top:0.75rem;">
-        Download or build the native Android APK from Google AI Studio (<strong>Settings → Build APK</strong>) to unlock hardware Phone Calls, WhatsApp Video Calls, Flashlight/Torch, Owner Voiceprint Lock, and Gemini Vision textbook solving.
-      </p>
-      <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.1rem;">
-        <a href="#android-apk" id="apk-learn-more-link" class="btn-primary">View Native Features</a>
+      <div style="color:var(--text-muted);margin-top:0.85rem;">
+        <p style="margin-top:0;"><strong>Option 1 — Instant PWA Install (Phone &amp; Desktop):</strong></p>
+        <ul style="padding-left:1.2rem;margin:0.35rem 0 0.85rem;">
+          <li><strong>Android Chrome:</strong> Tap the <strong>⋮ Menu</strong> → <em>Add to Home screen</em> / <em>Install app</em>.</li>
+          <li><strong>iPhone Safari:</strong> Tap <strong>Share</strong> → <em>Add to Home Screen</em>.</li>
+        </ul>
+        <p style="margin:0.5rem 0;"><strong>Option 2 — Native Android APK:</strong></p>
+        <p style="margin:0.25rem 0 0;">Export/download the signed APK from Google AI Studio (<strong>Settings → Build APK</strong>) for hardware Torch, Device Admin lock, and Owner Voiceprint Guard.</p>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.15rem;">
+        <button id="pwa-install-btn" type="button" class="btn-primary hidden">Install Vani App Now</button>
         <a href="/privacy" class="btn-secondary">Privacy Policy</a>
+        <a href="/terms" class="btn-secondary">Terms</a>
       </div>
     </div>
   </div>
