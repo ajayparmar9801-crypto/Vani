@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.vani_self.twa",
+      "sha256_cert_fingerprints": [
+        "72:2B:20:37:1D:D2:CF:06:37:8A:C3:8B:CA:42:C0:BA:27:21:4A:E3:BA:8B:C4:CB:BF:DE:B4:76:D0:47:3D:55"
+      ]
+    }
+  }
+]

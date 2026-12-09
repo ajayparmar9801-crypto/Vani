@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vani-shell-v3';
+const CACHE_NAME = 'vani-shell-v4';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
@@ -38,7 +38,11 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
+  if (
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/.well-known/')
+  ) {
     return;
   }
 
